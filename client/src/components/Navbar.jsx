@@ -394,7 +394,7 @@ function Navbar() {
           onClick={() => setMobileOpen((open) => !open)}
           aria-label="Toggle navigation menu"
           aria-expanded={mobileOpen}
-          className="flex h-10 w-10 items-center justify-center rounded-lg text-brand-slate transition-colors hover:bg-brand-mint lg:hidden"
+          className="flex h-11 w-11 items-center justify-center rounded-lg text-brand-slate transition-colors hover:bg-brand-mint lg:hidden"
         >
           <svg
             className="h-6 w-6"
@@ -452,7 +452,7 @@ function Navbar() {
                             if (child.postJob) onPostJob(event)
                             closeMobile()
                           }}
-                          className="rounded-lg px-3 py-2 text-sm font-medium text-slate-600 transition-colors hover:bg-brand-mint hover:text-brand-emerald"
+                          className="tap-target flex items-center rounded-lg px-3 py-2 text-sm font-medium text-slate-600 transition-colors hover:bg-brand-mint hover:text-brand-emerald"
                         >
                           {child.label}
                         </Link>

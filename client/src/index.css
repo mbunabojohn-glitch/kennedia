@@ -57,3 +57,24 @@ html {
     transition: none;
   }
 }
+
+/* Field text must be at least 16px or iOS Safari zooms in when a form field
+   is focused. Scoped below the desktop breakpoint so the desktop design keeps
+   its smaller (14px) field text. */
+@media (max-width: 1023px) {
+  input,
+  select,
+  textarea {
+    font-size: 16px;
+  }
+}
+
+/* Comfortable tap targets on touch-sized screens: small controls reach the
+   44px minimum without changing their desktop appearance. */
+@media (max-width: 1023px) {
+  button,
+  select,
+  .tap-target {
+    min-height: 44px;
+  }
+}

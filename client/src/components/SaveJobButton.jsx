@@ -6,7 +6,7 @@ import { useAuthStore } from '../store/authStore.js'
 import { useToastStore } from '../store/toastStore.js'
 
 const ICON_BASE =
-  'inline-flex h-9 w-9 items-center justify-center rounded-full border transition-colors'
+  'inline-flex h-11 w-11 items-center justify-center rounded-full border transition-colors lg:h-9 lg:w-9'
 const ICON_SAVED = 'border-brand-emerald/30 bg-brand-mint text-brand-emerald'
 const ICON_UNSAVED =
   'border-slate-200 text-slate-500 hover:border-brand-emerald/30 hover:bg-brand-mint hover:text-brand-emerald'

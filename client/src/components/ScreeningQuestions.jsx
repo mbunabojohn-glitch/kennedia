@@ -233,7 +233,7 @@ function ScreeningQuestions({ value, onChange, errors = {}, questionErrors = [] 
                           type="button"
                           onClick={() => removeVariant(index, variantIndex)}
                           aria-label={`Remove paraphrase ${variantIndex + 1}`}
-                          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-400 transition-colors hover:border-brand-maple/30 hover:bg-brand-maple/10 hover:text-brand-maple"
+                          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-400 transition-colors hover:border-brand-maple/30 hover:bg-brand-maple/10 hover:text-brand-maple lg:h-10 lg:w-10"
                         >
                           <svg
                             className="h-4 w-4"

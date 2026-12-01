@@ -63,7 +63,7 @@ function JobCard({ job }) {
           <SaveJobButton jobId={job._id} />
           <Link
             to={`/jobs/${job._id}`}
-            className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 px-3 py-1.5 text-xs font-semibold text-slate-600 transition-colors hover:border-brand-emerald/30 hover:bg-brand-mint hover:text-brand-emerald"
+            className="tap-target flex items-center gap-1.5 rounded-full border border-slate-200 px-3 py-1.5 text-xs font-semibold text-slate-600 transition-colors hover:border-brand-emerald/30 hover:bg-brand-mint hover:text-brand-emerald"
           >
             View job
           </Link>

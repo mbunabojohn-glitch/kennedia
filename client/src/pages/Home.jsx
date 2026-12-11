@@ -1,5 +1,7 @@
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
+import CategoryIcon from '../components/CategoryIcon.jsx'
+import CountUp from '../components/CountUp.jsx'
 import FaqAccordion from '../components/FaqAccordion.jsx'
 import Footer from '../components/Footer.jsx'
 import Icon from '../components/Icon.jsx'
@@ -8,6 +10,8 @@ import Reveal from '../components/Reveal.jsx'
 import { useJobs } from '../hooks/useJobs.js'
 import { usePostJob } from '../hooks/usePostJob.js'
 import { useStats } from '../hooks/useStats.js'
+import { usePageTitle } from '../hooks/usePageTitle.js'
+import { routeTitle } from '../data/routes.js'
 import {
   categories,
   faqs,
@@ -16,25 +20,13 @@ import {
   screeningPoints,
   testimonials,
 } from '../data/home.js'
+import { NIGERIAN_STATES } from '../data/nigeria.js'
+import { partners } from '../data/partners.js'
 
 const LATEST_JOBS_COUNT = 6
-const FEATURED_COMPANIES_COUNT = 8
-
-// Distinct company names, in the order they first appear in the job list.
-function distinctCompanies(jobs = [], limit = FEATURED_COMPANIES_COUNT) {
-  const companies = []
-  const seen = new Set()
-  for (const job of jobs) {
-    const name = job.company?.trim()
-    if (!name || seen.has(name.toLowerCase())) continue
-    seen.add(name.toLowerCase())
-    companies.push(name)
-    if (companies.length === limit) break
-  }
-  return companies
-}
 
 function Home() {
+  usePageTitle(routeTitle('/'))
   const navigate = useNavigate()
   const { to: postJobPath, onPostJob } = usePostJob()
   const [keyword, setKeyword] = useState('')
@@ -45,7 +37,6 @@ function Home() {
 
   const { data, isPending, isError, error, refetch } = useJobs({ page: 1 })
   const latestJobs = (data?.jobs ?? []).slice(0, LATEST_JOBS_COUNT)
-  const companies = distinctCompanies(data?.jobs)
 
   const {
     data: stats,
@@ -85,11 +76,11 @@ function Home() {
             <div className="text-center lg:text-left">
               <Reveal>
                 <h1 className="text-4xl font-extrabold tracking-tight text-brand-slate sm:text-5xl lg:text-6xl">
-                  Find your next opportunity with Kennedia
+                  Find your next opportunity in Nigeria
                 </h1>
                 <p className="mt-5 text-lg text-slate-600">
-                  Thousands of roles from coast to coast. Search by title, city,
-                  or province and apply in minutes.
+                  Thousands of roles from Lagos to Abuja and beyond. Search by
+                  title, city or state and apply in minutes.
                 </p>
               </Reveal>
 
@@ -114,16 +105,22 @@ function Home() {
                     <Icon name="map-pin" className="h-5 w-5 text-slate-400" />
                     <input
                       type="text"
-                      aria-label="City or province"
-                      placeholder="City or province"
+                      aria-label="City or state"
+                      placeholder="City or state"
+                      list="home-location-options"
                       value={location}
                       onChange={(event) => setLocation(event.target.value)}
                       className="w-full bg-transparent py-3 text-sm text-brand-slate outline-none placeholder:text-slate-400"
                     />
+                    <datalist id="home-location-options">
+                      {NIGERIAN_STATES.map((state) => (
+                        <option key={state} value={state} />
+                      ))}
+                    </datalist>
                   </div>
                   <button
                     type="submit"
-                    className="rounded-xl bg-brand-maple px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-brand-maple/90"
+                    className="btn-primary rounded-xl px-6 py-3 text-sm font-semibold"
                   >
                     Search jobs
                   </button>
@@ -148,12 +145,12 @@ function Home() {
             {!heroImageFailed && (
               <img
                 src="/images/hero.webp"
-                alt="A job seeker browsing new roles on the Kennedia app"
+                alt="A job seeker browsing new roles on the Kennedia Jobs app"
                 width={1066}
                 height={1600}
                 decoding="async"
                 onError={() => setHeroImageFailed(true)}
-                className="h-[360px] w-full rounded-3xl border border-white/70 object-cover object-top shadow-2xl shadow-brand-emerald/20 sm:h-[440px] lg:h-[560px]"
+                className="h-90 w-full rounded-3xl border border-white/70 object-cover object-top shadow-2xl shadow-brand-emerald/20 sm:h-110 lg:h-140"
               />
             )}
           </div>
@@ -203,13 +200,13 @@ function Home() {
             {!teamImageFailed && (
               <img
                 src="/images/team.webp"
-                alt="The Kennedia team collaborating around a table in the office"
+                alt="The Kennedia Jobs team collaborating around a table in the office"
                 width={1600}
                 height={1068}
                 loading="lazy"
                 decoding="async"
                 onError={() => setTeamImageFailed(true)}
-                className="aspect-[3/2] w-full rounded-3xl object-cover"
+                className="aspect-3/2 w-full rounded-3xl object-cover"
               />
             )}
           </div>
@@ -228,8 +225,8 @@ function Home() {
                 to={`/jobs?category=${encodeURIComponent(category.name)}`}
                 className="group flex h-full items-center gap-3 rounded-2xl border border-slate-200 bg-white p-4 transition-all duration-200 motion-safe:hover:-translate-y-0.5 hover:border-brand-emerald/30 hover:bg-brand-mint"
               >
-                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-brand-mint text-brand-emerald transition-colors duration-200 group-hover:bg-brand-emerald group-hover:text-white">
-                  <Icon name={category.icon} />
+                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-brand-mint transition-colors duration-200 group-hover:bg-brand-emerald">
+                  <CategoryIcon category={category.name} className="h-6 w-6" />
                 </span>
                 <span className="min-w-0">
                   <span className="block truncate text-sm font-semibold text-brand-slate">
@@ -281,7 +278,7 @@ function Home() {
               <button
                 type="button"
                 onClick={() => refetch()}
-                className="mt-4 rounded-full bg-brand-emerald px-5 py-2 text-sm font-semibold text-white transition-colors hover:bg-brand-emerald/90"
+                className="mt-4 rounded-full btn-primary px-5 py-2 text-sm font-semibold"
               >
                 Try again
               </button>
@@ -322,7 +319,7 @@ function Home() {
               <button
                 type="button"
                 onClick={() => refetchStats()}
-                className="mt-4 rounded-full bg-brand-emerald px-5 py-2 text-sm font-semibold text-white transition-colors hover:bg-brand-emerald/90"
+                className="mt-4 rounded-full btn-primary px-5 py-2 text-sm font-semibold"
               >
                 Try again
               </button>
@@ -338,7 +335,7 @@ function Home() {
                     {isStatsPending ? (
                       <span className="mx-auto block h-10 w-24 animate-pulse rounded-lg bg-slate-200" />
                     ) : (
-                      item.value.toLocaleString()
+                      <CountUp value={item.value} />
                     )}
                   </dd>
                 </div>
@@ -348,74 +345,49 @@ function Home() {
         </Reveal>
       </section>
 
-      {/* (6) Featured companies */}
-      <section className="mx-auto max-w-7xl px-4 pb-16 sm:px-6 lg:px-8">
+      {/* (6) Partner organisations */}
+      <section className="mx-auto max-w-7xl bg-white px-4 pb-16 sm:px-6 lg:px-8">
         <h2 className="text-2xl font-bold tracking-tight text-brand-slate sm:text-3xl">
-          Featured companies
+          Proud to work with Nigeria&rsquo;s best organisations
         </h2>
-        <p className="mt-4 text-base text-slate-600">
-          Teams hiring on Kennedia right now.
-        </p>
 
-        {isPending && (
-          <ul className="mt-8 flex flex-wrap gap-3">
-            {Array.from({ length: 4 }, (_, index) => (
+        <div className="partners-viewport mt-8">
+          <ul className="partners-track">
+            {partners.map((partner) => (
               <li
-                key={index}
-                className="flex items-center gap-3 rounded-2xl border border-slate-200 bg-white px-4 py-3"
+                key={partner.name}
+                className="flex h-10 shrink-0 items-center md:h-12"
               >
-                <span className="h-10 w-10 shrink-0 animate-pulse rounded-xl bg-slate-200" />
-                <span className="h-4 w-24 animate-pulse rounded bg-slate-200" />
+                <img
+                  src={partner.logo}
+                  alt={partner.name}
+                  width={partner.width}
+                  height={partner.height}
+                  loading="lazy"
+                  decoding="async"
+                  className="h-full w-auto object-contain mix-blend-multiply transition-transform duration-300 hover:scale-105"
+                />
+              </li>
+            ))}
+            {partners.map((partner) => (
+              <li
+                key={`${partner.name}-repeat`}
+                aria-hidden="true"
+                className="partners-duplicate flex h-10 shrink-0 items-center md:h-12"
+              >
+                <img
+                  src={partner.logo}
+                  alt=""
+                  width={partner.width}
+                  height={partner.height}
+                  loading="lazy"
+                  decoding="async"
+                  className="h-full w-auto object-contain mix-blend-multiply transition-transform duration-300 hover:scale-105"
+                />
               </li>
             ))}
           </ul>
-        )}
-
-        {isError && (
-          <div className="mt-8 rounded-2xl border border-red-100 bg-red-50 p-6 text-center">
-            <Icon
-              name="alert-circle"
-              className="mx-auto h-6 w-6 text-brand-maple"
-            />
-            <p className="mt-3 text-sm font-semibold text-brand-slate">
-              We couldn’t load the featured companies.
-            </p>
-            <p className="mt-1 text-sm text-slate-500">{error?.message}</p>
-            <button
-              type="button"
-              onClick={() => refetch()}
-              className="mt-4 rounded-full bg-brand-emerald px-5 py-2 text-sm font-semibold text-white transition-colors hover:bg-brand-emerald/90"
-            >
-              Try again
-            </button>
-          </div>
-        )}
-
-        {!isPending && !isError && companies.length === 0 && (
-          <p className="mt-8 text-sm text-slate-500">
-            No companies are listed yet. Check back soon.
-          </p>
-        )}
-
-        {!isPending && !isError && companies.length > 0 && (
-          <ul className="mt-8 flex flex-wrap gap-3">
-            {companies.map((name, index) => (
-              <Reveal
-                as="li"
-                key={name}
-                delay={index * 60}
-                className="flex items-center gap-3 rounded-2xl border border-slate-200 bg-white px-4 py-3 transition-colors hover:border-brand-emerald/30 hover:bg-brand-mint"
-              >
-                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brand-emerald text-sm font-bold text-white">
-                  {name.charAt(0).toUpperCase()}
-                </span>
-                <span className="text-sm font-semibold text-brand-slate">
-                  {name}
-                </span>
-              </Reveal>
-            ))}
-          </ul>
-        )}
+        </div>
       </section>
 
       {/* (7) Smarter screening */}
@@ -426,8 +398,8 @@ function Home() {
               Smarter screening
             </h2>
             <p className="mt-4 text-base text-slate-600">
-              Add a pool of 20 to 25 questions and let Kennedia run the first
-              round for you.
+              Add a pool of 20 to 25 questions and let Kennedia Jobs run the
+              first round for you.
             </p>
           </Reveal>
 
@@ -452,7 +424,7 @@ function Home() {
             <Link
               to={postJobPath}
               onClick={onPostJob}
-              className="inline-flex rounded-full bg-brand-maple px-7 py-3 text-base font-semibold text-white shadow-sm transition-colors hover:bg-brand-maple/90"
+              className="inline-flex rounded-full btn-primary px-7 py-3 text-base font-semibold shadow-sm"
             >
               Post a job
             </Link>
@@ -521,13 +493,13 @@ function Home() {
           </h2>
           <p className="mx-auto mt-4 max-w-2xl text-base text-white/80">
             Post your job and reach thousands of qualified candidates across
-            Kennedia.
+            Kennedia Jobs.
           </p>
           <div className="mt-8">
             <Link
               to={postJobPath}
               onClick={onPostJob}
-              className="inline-flex rounded-full bg-brand-maple px-7 py-3 text-base font-semibold text-white shadow-sm transition-colors hover:bg-brand-maple/90"
+              className="inline-flex rounded-full btn-on-dark px-7 py-3 text-base font-semibold"
             >
               Post a job
             </Link>

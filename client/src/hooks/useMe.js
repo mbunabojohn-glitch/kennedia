@@ -1,5 +1,5 @@
-import { useQuery } from '@tanstack/react-query'
-import { fetchMe } from '../lib/auth.js'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { fetchMe, updateProfile } from '../lib/auth.js'
 import { useAuthStore } from '../store/authStore.js'
 
 export const ME_QUERY_KEY = ['auth', 'me']
@@ -28,5 +28,22 @@ export function useMe() {
     },
     retry: false,
     staleTime: 5 * 60 * 1000,
+  })
+}
+
+// PATCH /api/auth/me - saves the user's display name and keeps the cached
+// session (and the auth store) in step so the navbar updates straight away.
+export function useUpdateProfileName() {
+  const queryClient = useQueryClient()
+  const setUser = useAuthStore((state) => state.setUser)
+
+  return useMutation({
+    mutationFn: (name) => updateProfile({ name }),
+    onSuccess: (data) => {
+      const user = data?.user ?? null
+      if (!user) return
+      setUser(user)
+      queryClient.setQueryData(ME_QUERY_KEY, user)
+    },
   })
 }

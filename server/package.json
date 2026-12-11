@@ -9,6 +9,7 @@
     "dev": "node --watch src/index.js",
     "seed": "node src/seed.js",
     "cleanup:legacy": "node src/cleanupLegacySeed.js",
+    "create:admin": "node src/createAdmin.js",
     "verify:ai-privacy": "node src/scripts/verifyAiScoresHidden.js"
   },
   "dependencies": {

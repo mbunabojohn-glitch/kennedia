@@ -105,7 +105,7 @@ function GoogleButton({ role, onSuccess, onError }) {
     <div className="relative">
       <div
         ref={containerRef}
-        className="flex min-h-[44px] w-full justify-center"
+        className="flex min-h-11 w-full justify-center"
       />
       {isSubmitting && (
         <div className="absolute inset-0 flex items-center justify-center rounded-full bg-white/70">

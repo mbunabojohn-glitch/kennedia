@@ -33,13 +33,17 @@ export async function requireAuth(req, res, next) {
   next();
 }
 
-/** Allows the request through only when the user's role matches. */
+/**
+ * Allows the request through only when the user's role matches. An admin
+ * passes every gate, so an admin account can review any area of the app
+ * (admin accounts are only ever created by the createAdmin.js script).
+ */
 export function requireRole(role) {
   return (req, res, next) => {
     if (!req.user) {
       return res.status(401).json({ message: 'Authentication required' });
     }
-    if (req.user.role !== role) {
+    if (req.user.role !== role && req.user.role !== 'admin') {
       return res.status(403).json({ message: `Only ${role}s can perform this action` });
     }
     next();

@@ -4,6 +4,7 @@ import Icon from '../components/Icon.jsx'
 import PageHeader from '../components/PageHeader.jsx'
 import { helpGroups } from '../data/helpCenter.js'
 import { usePageTitle } from '../hooks/usePageTitle.js'
+import { routeTitle } from '../data/routes.js'
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
@@ -28,7 +29,7 @@ function Chevron({ className = '' }) {
 }
 
 function HelpCenter() {
-  usePageTitle('Help center')
+  usePageTitle(routeTitle('/help-center'))
 
   const [query, setQuery] = useState('')
   const [openQuestion, setOpenQuestion] = useState(null)
@@ -272,7 +273,7 @@ function HelpCenter() {
 
                 <button
                   type="submit"
-                  className="w-full rounded-full bg-brand-maple px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-brand-maple/90"
+                  className="w-full rounded-full btn-primary px-6 py-3 text-sm font-semibold"
                 >
                   Send message
                 </button>

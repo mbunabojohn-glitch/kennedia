@@ -4,6 +4,7 @@ import Icon from '../components/Icon.jsx'
 import PageHeader from '../components/PageHeader.jsx'
 import Reveal from '../components/Reveal.jsx'
 import { usePageTitle } from '../hooks/usePageTitle.js'
+import { routeTitle } from '../data/routes.js'
 import { usePostJob } from '../hooks/usePostJob.js'
 
 const steps = [
@@ -48,7 +49,7 @@ const rankingPoints = [
 ]
 
 function Employers() {
-  usePageTitle('Employers')
+  usePageTitle(routeTitle('/employers'))
   const { to: postJobPath, onPostJob } = usePostJob()
 
   return (
@@ -56,13 +57,13 @@ function Employers() {
       <Reveal>
         <PageHeader
           title="Employers"
-          description="Post a role in minutes, screen every applicant fairly, and spend your time on the candidates who actually fit."
+          description="Post a role in minutes, screen every applicant fairly, and reach the candidates across Nigeria who actually fit."
         >
           <div className="mt-8">
             <Link
               to={postJobPath}
               onClick={onPostJob}
-              className="inline-flex rounded-full bg-brand-maple px-7 py-3 text-base font-semibold text-white shadow-sm transition-colors hover:bg-brand-maple/90"
+              className="inline-flex rounded-full btn-primary px-7 py-3 text-base font-semibold shadow-sm"
             >
               Post a job
             </Link>
@@ -153,7 +154,7 @@ function Employers() {
       <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
         <Reveal>
           <h2 className="text-2xl font-bold tracking-tight text-brand-slate sm:text-3xl">
-            Why employers use Kennedia
+            Why employers use Kennedia Jobs
           </h2>
         </Reveal>
         <div className="mt-8 grid gap-6 sm:grid-cols-3">
@@ -210,7 +211,7 @@ function Employers() {
               <Link
                 to={postJobPath}
                 onClick={onPostJob}
-                className="inline-flex rounded-full bg-brand-maple px-7 py-3 text-base font-semibold text-white shadow-sm transition-colors hover:bg-brand-maple/90"
+                className="inline-flex rounded-full btn-on-dark px-7 py-3 text-base font-semibold"
               >
                 Post a job
               </Link>

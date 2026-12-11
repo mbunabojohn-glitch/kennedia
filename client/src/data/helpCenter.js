@@ -5,7 +5,7 @@ export const helpGroups = [
     audience: 'Job seekers',
     questions: [
       {
-        question: 'Is Kennedia free for job seekers?',
+        question: 'Is Kennedia Jobs free for job seekers?',
         answer:
           'Yes. Creating a profile, searching jobs and applying are completely free. You only pay with your time, and you can delete your account at any point.',
       },
@@ -35,9 +35,9 @@ export const helpGroups = [
     audience: 'Employers',
     questions: [
       {
-        question: 'How do I post a job on Kennedia?',
+        question: 'How do I post a job on Kennedia Jobs?',
         answer:
-          'Create an employer account, then choose Post a job. Add the role details, save the draft, and publish when you are ready. Your listing appears in search as soon as it is live.',
+          'Create an employer account, then choose Post a job. Add the role details, save the draft, and publish when you are ready. Your listing appears in search across Nigeria as soon as it is live.',
       },
       {
         question: 'What is the screening quiz and how do I turn it on?',

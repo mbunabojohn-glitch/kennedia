@@ -18,39 +18,29 @@ const NAV_ITEMS = [
     ],
   },
   {
-    label: 'Blog',
-    to: '/blog',
-    children: [
-      { label: 'Latest articles', to: '/blog' },
-      { label: 'Career tips', to: '/blog' },
-      { label: 'Industry insights', to: '/blog' },
-    ],
-  },
-  {
     label: 'Employers',
     to: '/employers',
     children: [
       { label: 'Post a job', to: '/employers', postJob: true },
-      { label: 'Pricing', to: '/employers' },
-      { label: 'Talent search', to: '/employers' },
-      { label: 'Employer branding', to: '/employers' },
+      { label: 'How it works', to: '/employers' },
     ],
   },
+  { label: 'Services', to: '/services' },
   {
-    label: 'Help center',
-    to: '/help-center',
+    label: 'Company',
+    to: '/about',
     children: [
-      { label: 'FAQs', to: '/help-center' },
-      { label: 'Contact support', to: '/help-center' },
-      { label: 'Terms & privacy', to: '/help-center' },
+      { label: 'About us', to: '/about' },
+      { label: 'Blog', to: '/blog' },
+      { label: 'Help center', to: '/help-center' },
+      { label: 'Contact us', to: '/contact' },
     ],
   },
-  { label: 'About us', to: '/about' },
 ]
 
-const ACTION_LINKS = [
-  { label: 'Login', to: '/login' },
-  { label: 'Sign up', to: '/signup' },
+const AUTH_LINKS = [
+  { label: 'Login', to: '/login', outline: false },
+  { label: 'Sign up', to: '/signup', outline: true },
 ]
 
 function ChevronDown({ className = '' }) {
@@ -75,13 +65,12 @@ function ChevronDown({ className = '' }) {
 
 function Logo() {
   return (
-    <Link to="/" className="flex items-center gap-3">
-      <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-brand-emerald text-lg font-extrabold leading-none text-white">
-        K
-      </span>
-      <span className="text-xl font-bold tracking-tight text-brand-slate">
-        Kennedia
-      </span>
+    <Link to="/" className="flex items-center">
+      <img
+        src="/images/brand/logo.jpeg"
+        alt="Kennedia Jobs"
+        className="h-9 w-auto xl:h-11"
+      />
     </Link>
   )
 }
@@ -222,7 +211,7 @@ function Navbar() {
 
   return (
     <header
-      className={`sticky top-0 z-50 border-b border-slate-200 bg-white transition-shadow duration-200 motion-reduce:transition-none ${
+      className={`sticky top-0 z-50 border-b border-slate-200 bg-[#F7F7F7] transition-shadow duration-200 motion-reduce:transition-none ${
         scrolled ? 'navbar-scrolled' : ''
       }`}
     >
@@ -233,7 +222,7 @@ function Navbar() {
         </div>
 
         {/* Center: primary navigation (desktop) */}
-        <nav ref={navRef} className="hidden items-center gap-1 lg:flex">
+        <nav ref={navRef} className="hidden items-center gap-1 xl:flex">
           {NAV_ITEMS.map((item) =>
             item.children ? (
               <div
@@ -311,7 +300,7 @@ function Navbar() {
         </nav>
 
         {/* Right: account actions (desktop) */}
-        <div className="hidden flex-1 items-center justify-end gap-5 lg:flex">
+        <div className="hidden flex-1 items-center justify-end gap-3 xl:flex">
           {user ? (
             <div ref={menuRef} className="relative">
               <button
@@ -324,7 +313,7 @@ function Navbar() {
                 <span className="flex h-7 w-7 items-center justify-center rounded-full bg-brand-emerald text-xs font-bold text-white">
                   {initial}
                 </span>
-                <span className="max-w-[8rem] truncate">{user.name}</span>
+                <span className="max-w-32 truncate">{user.name}</span>
                 <ChevronDown
                   className={`h-4 w-4 text-slate-400 transition-transform duration-200 ${
                     menuOpen ? 'rotate-180' : ''
@@ -348,15 +337,33 @@ function Navbar() {
                     </Link>
                   )}
                   {user.role === 'seeker' && (
-                    <Link
-                      to="/my-applications"
-                      role="menuitem"
-                      onClick={() => setMenuOpen(false)}
-                      className="block rounded-lg px-3 py-2 text-sm font-medium text-slate-600 transition-colors hover:bg-brand-mint hover:text-brand-emerald"
-                    >
-                      My applications
-                    </Link>
+                    <>
+                      <Link
+                        to="/my-applications"
+                        role="menuitem"
+                        onClick={() => setMenuOpen(false)}
+                        className="block rounded-lg px-3 py-2 text-sm font-medium text-slate-600 transition-colors hover:bg-brand-mint hover:text-brand-emerald"
+                      >
+                        My applications
+                      </Link>
+                      <Link
+                        to="/my-profile"
+                        role="menuitem"
+                        onClick={() => setMenuOpen(false)}
+                        className="block rounded-lg px-3 py-2 text-sm font-medium text-slate-600 transition-colors hover:bg-brand-mint hover:text-brand-emerald"
+                      >
+                        My profile
+                      </Link>
+                    </>
                   )}
+                  <Link
+                    to="/account"
+                    role="menuitem"
+                    onClick={() => setMenuOpen(false)}
+                    className="block rounded-lg px-3 py-2 text-sm font-medium text-slate-600 transition-colors hover:bg-brand-mint hover:text-brand-emerald"
+                  >
+                    Account settings
+                  </Link>
                   <button
                     type="button"
                     role="menuitem"
@@ -369,11 +376,15 @@ function Navbar() {
               )}
             </div>
           ) : (
-            ACTION_LINKS.map((action) => (
+            AUTH_LINKS.map((action) => (
               <Link
                 key={action.to}
                 to={action.to}
-                className="text-sm font-semibold text-brand-emerald transition-colors hover:text-brand-emerald/70"
+                className={
+                  action.outline
+                    ? 'inline-flex h-10 shrink-0 items-center whitespace-nowrap rounded-full border border-brand-green px-5 text-sm font-semibold text-brand-green transition-colors hover:bg-brand-green hover:text-white'
+                    : 'inline-flex h-10 shrink-0 items-center whitespace-nowrap text-sm font-semibold text-brand-emerald transition-colors hover:text-brand-emerald/70'
+                }
               >
                 {action.label}
               </Link>
@@ -382,7 +393,7 @@ function Navbar() {
           <Link
             to={postJobPath}
             onClick={onPostJob}
-            className="rounded-full bg-brand-maple px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-brand-maple/90"
+            className="btn-primary inline-flex h-10 shrink-0 items-center whitespace-nowrap rounded-full px-5 text-sm font-semibold shadow-sm"
           >
             Post a job
           </Link>
@@ -394,7 +405,7 @@ function Navbar() {
           onClick={() => setMobileOpen((open) => !open)}
           aria-label="Toggle navigation menu"
           aria-expanded={mobileOpen}
-          className="flex h-11 w-11 items-center justify-center rounded-lg text-brand-slate transition-colors hover:bg-brand-mint lg:hidden"
+          className="flex h-11 w-11 items-center justify-center rounded-lg text-brand-slate transition-colors hover:bg-brand-mint xl:hidden"
         >
           <svg
             className="h-6 w-6"
@@ -424,7 +435,7 @@ function Navbar() {
 
       {/* Mobile: collapsed menu */}
       {mobileOpen && (
-        <div className="border-t border-slate-200 bg-white px-4 pb-6 pt-3 sm:px-6 lg:hidden">
+        <div className="border-t border-slate-200 bg-[#F7F7F7] px-4 pb-6 pt-3 sm:px-6 xl:hidden">
           <nav className="flex flex-col gap-1">
             {NAV_ITEMS.map((item) =>
               item.children ? (
@@ -452,7 +463,7 @@ function Navbar() {
                             if (child.postJob) onPostJob(event)
                             closeMobile()
                           }}
-                          className="tap-target flex items-center rounded-lg px-3 py-2 text-sm font-medium text-slate-600 transition-colors hover:bg-brand-mint hover:text-brand-emerald"
+                          className="tap-target flex items-center rounded-lg px-3 py-3 text-base font-medium text-slate-600 transition-colors hover:bg-brand-mint hover:text-brand-emerald"
                         >
                           {child.label}
                         </Link>
@@ -499,14 +510,30 @@ function Navbar() {
                   </Link>
                 )}
                 {user.role === 'seeker' && (
-                  <Link
-                    to="/my-applications"
-                    onClick={closeMobile}
-                    className="rounded-lg px-3 py-3 text-base font-semibold text-brand-slate transition-colors hover:bg-brand-mint"
-                  >
-                    My applications
-                  </Link>
+                  <>
+                    <Link
+                      to="/my-applications"
+                      onClick={closeMobile}
+                      className="rounded-lg px-3 py-3 text-base font-semibold text-brand-slate transition-colors hover:bg-brand-mint"
+                    >
+                      My applications
+                    </Link>
+                    <Link
+                      to="/my-profile"
+                      onClick={closeMobile}
+                      className="rounded-lg px-3 py-3 text-base font-semibold text-brand-slate transition-colors hover:bg-brand-mint"
+                    >
+                      My profile
+                    </Link>
+                  </>
                 )}
+                <Link
+                  to="/account"
+                  onClick={closeMobile}
+                  className="rounded-lg px-3 py-3 text-base font-semibold text-brand-slate transition-colors hover:bg-brand-mint"
+                >
+                  Account settings
+                </Link>
                 <button
                   type="button"
                   onClick={handleLogout}
@@ -516,12 +543,16 @@ function Navbar() {
                 </button>
               </>
             ) : (
-              ACTION_LINKS.map((action) => (
+              AUTH_LINKS.map((action) => (
                 <Link
                   key={action.to}
                   to={action.to}
                   onClick={closeMobile}
-                  className="rounded-lg px-3 py-3 text-center text-base font-semibold text-brand-emerald transition-colors hover:bg-brand-mint"
+                  className={
+                    action.outline
+                      ? 'flex h-11 w-full items-center justify-center rounded-full border border-brand-green text-base font-semibold text-brand-green transition-colors hover:bg-brand-green hover:text-white'
+                      : 'flex h-11 w-full items-center justify-center rounded-full text-base font-semibold text-brand-emerald transition-colors hover:bg-brand-mint'
+                  }
                 >
                   {action.label}
                 </Link>
@@ -533,7 +564,7 @@ function Navbar() {
                 onPostJob(event)
                 closeMobile()
               }}
-              className="mt-1 rounded-full bg-brand-maple px-5 py-3 text-center text-base font-semibold text-white transition-colors hover:bg-brand-maple/90"
+              className="flex h-11 w-full items-center justify-center rounded-full btn-primary text-base font-semibold"
             >
               Post a job
             </Link>

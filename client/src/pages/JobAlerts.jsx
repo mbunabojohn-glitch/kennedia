@@ -153,7 +153,7 @@ function JobAlerts() {
                     type="text"
                     value={form.location}
                     onChange={(event) => setField('location', event.target.value)}
-                    placeholder="City or province"
+                    placeholder="City or state"
                     className={fieldClass}
                   />
                 </div>

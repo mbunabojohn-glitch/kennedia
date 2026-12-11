@@ -44,10 +44,16 @@ function FaqAccordion({ items }) {
                 className="flex w-full items-start justify-between gap-4 px-5 py-4 text-left transition-colors hover:bg-brand-mint focus-visible:bg-brand-mint"
               >
                 <span className="min-w-0">
-                  <span className="inline-flex rounded-full bg-brand-mint px-2.5 py-0.5 text-xs font-semibold text-brand-emerald">
-                    {item.audience}
-                  </span>
-                  <span className="mt-2 block text-base font-semibold text-brand-slate">
+                  {item.audience && (
+                    <span className="inline-flex rounded-full bg-brand-mint px-2.5 py-0.5 text-xs font-semibold text-brand-emerald">
+                      {item.audience}
+                    </span>
+                  )}
+                  <span
+                    className={`block text-base font-semibold text-brand-slate ${
+                      item.audience ? 'mt-2' : ''
+                    }`}
+                  >
                     {item.question}
                   </span>
                 </span>

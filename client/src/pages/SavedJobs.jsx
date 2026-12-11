@@ -75,7 +75,7 @@ function SavedJobs() {
             </p>
             <Link
               to="/jobs"
-              className="mt-5 inline-flex rounded-full bg-brand-maple px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-brand-maple/90"
+              className="mt-5 inline-flex rounded-full btn-primary px-5 py-2.5 text-sm font-semibold"
             >
               Browse jobs
             </Link>

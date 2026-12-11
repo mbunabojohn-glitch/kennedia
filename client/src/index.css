@@ -1,14 +1,17 @@
 @import "tailwindcss";
 
-/* Kennedia brand palette + typography, reusable across the site */
+/* Kennedia Jobs brand palette + typography, reusable across the site */
 @theme {
   --color-brand-emerald: #0f766e; /* deep emerald - primary brand */
   --color-brand-mint: #f0faf7; /* soft mint - hover surfaces */
-  --color-brand-maple: #e4572e; /* maple red - primary action */
+  --color-brand-maple: #e4572e; /* maple red - destructive and error only */
   --color-brand-slate: #1f2937; /* dark slate - body copy */
+  --color-brand-green: #457156; /* brand green - primary action */
+  --color-brand-green-dark: #355a44; /* darker green - primary hover */
+  --color-brand-lime: #8dc63f; /* light green accent */
 
-  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI",
-    Roboto, Helvetica, Arial, sans-serif;
+  --font-sans: "Mulish Variable", ui-sans-serif, system-ui, -apple-system,
+    "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
 }
 
 body {
@@ -42,6 +45,203 @@ html {
 /* Soft shadow on the sticky navbar once the page is scrolled. */
 .navbar-scrolled {
   box-shadow: 0 6px 16px -8px rgb(15 23 42 / 0.18);
+}
+
+/* The single reusable primary button style. It only owns colour and the
+   interaction states; each button keeps its own size, radius and font, so it
+   drops in anywhere without changing the layout. White text on the brand
+   green passes WCAG AA (5.6:1), and white on the hover green passes too
+   (7.8:1). */
+.btn-primary {
+  background-color: var(--color-brand-green);
+  color: #ffffff;
+  transition:
+    background-color 200ms ease,
+    box-shadow 200ms ease,
+    transform 200ms ease;
+}
+
+.btn-primary:not(:disabled):hover {
+  background-color: var(--color-brand-green-dark);
+  transform: translateY(-2px);
+  /* The shadow is the brand green at low opacity, taken from the token so it
+     follows any future colour change. */
+  box-shadow: 0 10px 20px -8px color-mix(in srgb, var(--color-brand-green) 50%, transparent);
+}
+
+.btn-primary:not(:disabled):active {
+  transform: translateY(0);
+  box-shadow: none;
+}
+
+.btn-primary:focus-visible {
+  outline: 2px solid var(--color-brand-green-dark);
+  outline-offset: 2px;
+}
+
+.btn-primary:disabled {
+  background-color: #cbd5e1; /* slate-300 */
+  color: #475569; /* slate-600 */
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .btn-primary:not(:disabled):hover {
+    transform: none;
+  }
+}
+
+/* Reusable button for dark green bands and cards. Solid: white with
+   brand-green text, so it stands out on the green. On hover it inverts to
+   green with white text and lifts. Brand-green on white and white on
+   brand-green both clear WCAG AA (5.6:1). */
+.btn-on-dark {
+  background-color: #ffffff;
+  color: var(--color-brand-green);
+  box-shadow: 0 2px 10px -4px rgb(0 0 0 / 0.3);
+  transition:
+    background-color 200ms ease,
+    color 200ms ease,
+    box-shadow 200ms ease,
+    transform 200ms ease;
+}
+
+.btn-on-dark:not(:disabled):hover {
+  background-color: var(--color-brand-green);
+  color: #ffffff;
+  transform: translateY(-2px);
+  box-shadow: 0 10px 22px -8px rgb(0 0 0 / 0.4);
+}
+
+.btn-on-dark:not(:disabled):active {
+  transform: translateY(0);
+  box-shadow: none;
+}
+
+.btn-on-dark:focus-visible {
+  outline: 2px solid #ffffff;
+  outline-offset: 2px;
+}
+
+.btn-on-dark:disabled {
+  background-color: rgb(255 255 255 / 0.2);
+  color: rgb(255 255 255 / 0.7);
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
+}
+
+/* Outlined companion for a second button on the same dark band: transparent
+   with a white border and white text, filling white with green text on hover. */
+.btn-on-dark-outline {
+  background-color: transparent;
+  color: #ffffff;
+  border: 1px solid rgb(255 255 255 / 0.6);
+  transition:
+    background-color 200ms ease,
+    color 200ms ease,
+    border-color 200ms ease,
+    transform 200ms ease;
+}
+
+.btn-on-dark-outline:not(:disabled):hover {
+  background-color: #ffffff;
+  color: var(--color-brand-green);
+  border-color: #ffffff;
+  transform: translateY(-2px);
+}
+
+.btn-on-dark-outline:not(:disabled):active {
+  transform: translateY(0);
+}
+
+.btn-on-dark-outline:focus-visible {
+  outline: 2px solid #ffffff;
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .btn-on-dark:not(:disabled):hover,
+  .btn-on-dark-outline:not(:disabled):hover {
+    transform: none;
+  }
+}
+
+/* Top banner marquee: two identical copies sit side by side in the track and
+   the track slides exactly one copy width (-50%) before looping, so the loop
+   is seamless. Hovering pauses it. */
+.banner-viewport {
+  overflow: hidden;
+}
+
+.banner-track {
+  display: flex;
+  width: max-content;
+  animation: marquee-scroll 30s linear infinite;
+}
+
+.banner-viewport:hover .banner-track {
+  animation-play-state: paused;
+}
+
+@keyframes marquee-scroll {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+/* Partner logo strip: a slow marquee on small screens, a static centred row
+   from the md breakpoint up. */
+.partners-viewport {
+  overflow: hidden;
+}
+
+.partners-track {
+  display: flex;
+  width: max-content;
+  align-items: center;
+  gap: 2.5rem;
+  padding-inline: 1.5rem;
+  animation: marquee-scroll 45s linear infinite;
+}
+
+.partners-viewport:hover .partners-track {
+  animation-play-state: paused;
+}
+
+@media (min-width: 768px) {
+  .partners-viewport {
+    overflow: visible;
+  }
+
+  .partners-track {
+    width: auto;
+    justify-content: center;
+    animation: none;
+  }
+
+  .partners-duplicate {
+    display: none;
+  }
+}
+
+/* Reduced motion: stop both marquees and drop the duplicate copy, leaving a
+   single static line. */
+@media (prefers-reduced-motion: reduce) {
+  .banner-track,
+  .partners-track {
+    animation: none;
+  }
+
+  .banner-duplicate,
+  .partners-duplicate {
+    display: none;
+  }
 }
 
 /* Honour reduced-motion: switch the reveal, smooth scrolling and hover lift off. */

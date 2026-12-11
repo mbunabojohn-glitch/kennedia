@@ -5,9 +5,10 @@ import Reveal from '../components/Reveal.jsx'
 import { blogPosts } from '../data/blog.js'
 import { formatDate } from '../lib/format.js'
 import { usePageTitle } from '../hooks/usePageTitle.js'
+import { routeTitle } from '../data/routes.js'
 
 function Blog() {
-  usePageTitle('Blog')
+  usePageTitle(routeTitle('/blog'))
 
   return (
     <>

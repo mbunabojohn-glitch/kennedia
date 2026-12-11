@@ -35,6 +35,8 @@ export const categories = [
   { name: 'Education', icon: 'graduation-cap', count: 430 },
   { name: 'Sales', icon: 'trending-up', count: 860 },
   { name: 'Hospitality', icon: 'utensils', count: 350 },
+  { name: 'Oil & Gas', icon: 'flame', count: 410 },
+  { name: 'HR', icon: 'users', count: 300 },
 ]
 
 export const screeningPoints = [
@@ -58,7 +60,7 @@ export const screeningPoints = [
 export const faqs = [
   {
     audience: 'Job seeker',
-    question: 'Is Kennedia free for job seekers?',
+    question: 'Is Kennedia Jobs free for job seekers?',
     answer:
       'Yes. Creating a profile, searching jobs and applying is completely free for job seekers.',
   },

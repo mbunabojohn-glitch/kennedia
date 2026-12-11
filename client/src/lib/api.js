@@ -21,9 +21,12 @@ export function toQueryString(params = {}) {
 }
 
 // Small JSON fetch wrapper: parses the body and turns failures into ApiError.
+// A FormData body (used for CV uploads) is passed through untouched so the
+// browser sets its own multipart Content-Type.
 export async function apiFetch(path, { method = 'GET', body, signal } = {}) {
+  const isFormData = typeof FormData !== 'undefined' && body instanceof FormData
   const headers = { Accept: 'application/json' }
-  if (body !== undefined) headers['Content-Type'] = 'application/json'
+  if (body !== undefined && !isFormData) headers['Content-Type'] = 'application/json'
 
   let response
   try {
@@ -32,7 +35,8 @@ export async function apiFetch(path, { method = 'GET', body, signal } = {}) {
       headers,
       credentials: 'include',
       signal,
-      body: body === undefined ? undefined : JSON.stringify(body),
+      body:
+        body === undefined ? undefined : isFormData ? body : JSON.stringify(body),
     })
   } catch (error) {
     if (error.name === 'AbortError') throw error

@@ -55,7 +55,10 @@ const userSchema = new mongoose.Schema({
   },
   role: {
     type: String,
-    enum: ['seeker', 'employer'],
+    // "admin" is never accepted from the API (signup and Google sign-in only
+    // allow seeker/employer); admin accounts are created by the createAdmin.js
+    // maintenance script.
+    enum: ['seeker', 'employer', 'admin'],
     default: 'seeker',
   },
   // True when the name was generated from the email at signup (no real name

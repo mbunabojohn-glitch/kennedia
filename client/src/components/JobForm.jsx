@@ -3,6 +3,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom'
 import { useCreateJob, useUpdateJob } from '../hooks/useJobMutations.js'
 import { useOwnedJob } from '../hooks/useMyJobs.js'
 import { fieldErrors } from '../lib/auth.js'
+import { NIGERIAN_STATES } from '../data/nigeria.js'
 import { CATEGORY_OPTIONS, JOB_TYPE_OPTIONS } from '../store/jobFilters.js'
 import Icon from './Icon.jsx'
 import ScreeningQuestions from './ScreeningQuestions.jsx'
@@ -16,8 +17,10 @@ const EMPTY_FORM = {
   category: '',
   salaryMin: '',
   salaryMax: '',
+  salaryPeriod: 'month',
   description: '',
   requirements: [''],
+  confirmGenuine: false,
 }
 
 const inputClass = (hasError) =>
@@ -36,6 +39,9 @@ function validateForm(form) {
   if (!form.jobType) errors.jobType = 'Select a job type'
   if (!form.category) errors.category = 'Select a category'
   if (!form.description.trim()) errors.description = 'Description is required'
+  if (!form.confirmGenuine) {
+    errors.confirmGenuine = 'You must confirm this job is genuine before saving'
+  }
 
   const min = form.salaryMin === '' ? null : Number(form.salaryMin)
   const max = form.salaryMax === '' ? null : Number(form.salaryMax)
@@ -133,6 +139,10 @@ function buildPayload(form, screening) {
   }
   if (form.salaryMin !== '') payload.salaryMin = Number(form.salaryMin)
   if (form.salaryMax !== '') payload.salaryMax = Number(form.salaryMax)
+  payload.salaryPeriod = form.salaryPeriod
+
+  // The server requires this to be true before a listing can be saved.
+  payload.confirmGenuine = form.confirmGenuine
 
   // null tells the server to remove any existing pool.
   payload.screening =
@@ -239,8 +249,11 @@ function JobForm() {
       category: job.category ?? '',
       salaryMin: asText(job.salaryMin),
       salaryMax: asText(job.salaryMax),
+      salaryPeriod: job.salaryPeriod ?? 'month',
       description: job.description ?? '',
       requirements: job.requirements?.length ? job.requirements : [''],
+      // Must be confirmed again on every save.
+      confirmGenuine: false,
     })
     setScreening(screeningToForm(job.screening))
   }
@@ -249,6 +262,9 @@ function JobForm() {
     const { name, value } = event.target
     setForm((current) => ({ ...current, [name]: value }))
   }
+
+  const handleConfirmGenuine = (event) =>
+    setForm((current) => ({ ...current, confirmGenuine: event.target.checked }))
 
   const handleRequirementChange = (index, value) => {
     setForm((current) => ({
@@ -399,9 +415,15 @@ function JobForm() {
                 type="text"
                 value={form.location}
                 onChange={handleChange}
-                placeholder="e.g. Toronto, ON"
+                placeholder="City or state"
+                list="job-location-options"
                 className={inputClass(errors.location)}
               />
+              <datalist id="job-location-options">
+                {NIGERIAN_STATES.map((state) => (
+                  <option key={state} value={state} />
+                ))}
+              </datalist>
             </Field>
           </div>
 
@@ -442,7 +464,7 @@ function JobForm() {
 
           <div className="grid gap-5 sm:grid-cols-2">
             <Field
-              label="Minimum salary (CAD)"
+              label="Minimum salary (NGN)"
               htmlFor="salaryMin"
               error={errors.salaryMin}
             >
@@ -453,13 +475,13 @@ function JobForm() {
                 min="0"
                 value={form.salaryMin}
                 onChange={handleChange}
-                placeholder="e.g. 60000"
+                placeholder="e.g. 250000"
                 className={inputClass(errors.salaryMin)}
               />
             </Field>
 
             <Field
-              label="Maximum salary (CAD)"
+              label="Maximum salary (NGN)"
               htmlFor="salaryMax"
               error={errors.salaryMax}
             >
@@ -470,9 +492,28 @@ function JobForm() {
                 min="0"
                 value={form.salaryMax}
                 onChange={handleChange}
-                placeholder="e.g. 90000"
+                placeholder="e.g. 400000"
                 className={inputClass(errors.salaryMax)}
               />
+            </Field>
+          </div>
+
+          <div className="grid gap-5 sm:grid-cols-2">
+            <Field
+              label="Salary period"
+              htmlFor="salaryPeriod"
+              error={errors.salaryPeriod}
+            >
+              <select
+                id="salaryPeriod"
+                name="salaryPeriod"
+                value={form.salaryPeriod}
+                onChange={handleChange}
+                className={inputClass(errors.salaryPeriod)}
+              >
+                <option value="month">Per month</option>
+                <option value="year">Per year</option>
+              </select>
             </Field>
           </div>
 
@@ -554,6 +595,24 @@ function JobForm() {
               Add requirement
             </button>
           </div>
+
+          <label className="flex items-start gap-3 rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3">
+            <input
+              type="checkbox"
+              checked={form.confirmGenuine}
+              onChange={handleConfirmGenuine}
+              className="mt-0.5 h-4 w-4 shrink-0 rounded border-slate-300 accent-brand-emerald"
+            />
+            <span className="text-sm text-slate-600">
+              I confirm this job is genuine and that I will not charge
+              applicants any fee.
+            </span>
+          </label>
+          {errors.confirmGenuine && (
+            <p className="mt-1.5 text-xs font-medium text-brand-maple">
+              {errors.confirmGenuine}
+            </p>
+          )}
         </div>
 
         <ScreeningQuestions
@@ -573,7 +632,7 @@ function JobForm() {
           <button
             type="submit"
             disabled={isSubmitting}
-            className="inline-flex items-center justify-center gap-2 rounded-full bg-brand-maple px-6 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-brand-maple/90 disabled:cursor-not-allowed disabled:opacity-60"
+            className="inline-flex items-center justify-center gap-2 rounded-full btn-primary px-6 py-2.5 text-sm font-semibold"
           >
             {isSubmitting && (
               <span className="h-4 w-4 animate-spin rounded-full border-2 border-white/40 border-t-white" />

@@ -1,10 +1,19 @@
-const currency = new Intl.NumberFormat('en-CA', {
+const currency = new Intl.NumberFormat('en-NG', {
   style: 'currency',
-  currency: 'CAD',
+  currency: 'NGN',
   maximumFractionDigits: 0,
 })
 
-const dateFormatter = new Intl.DateTimeFormat('en-CA', { dateStyle: 'medium' })
+// Nigerian English, Lagos time.
+const dateFormatter = new Intl.DateTimeFormat('en-NG', {
+  dateStyle: 'medium',
+  timeZone: 'Africa/Lagos',
+})
+
+const timeFormatter = new Intl.DateTimeFormat('en-NG', {
+  timeStyle: 'short',
+  timeZone: 'Africa/Lagos',
+})
 
 // A plain calendar date, e.g. "Nov 27, 2026".
 export function formatDate(value) {
@@ -12,6 +21,14 @@ export function formatDate(value) {
   const date = new Date(value)
   if (Number.isNaN(date.getTime())) return ''
   return dateFormatter.format(date)
+}
+
+// A clock time in Lagos, e.g. "2:30 pm".
+export function formatTime(value) {
+  if (!value) return ''
+  const date = new Date(value)
+  if (Number.isNaN(date.getTime())) return ''
+  return timeFormatter.format(date)
 }
 
 // 'full-time' -> 'Full-time'
@@ -22,10 +39,14 @@ export function formatJobType(jobType = '') {
     .join('-')
 }
 
-export function formatSalary(min, max) {
-  if (min && max) return `${currency.format(min)} – ${currency.format(max)}`
-  if (min) return `From ${currency.format(min)}`
-  if (max) return `Up to ${currency.format(max)}`
+const PERIOD_SUFFIX = { month: '/ month', year: '/ year' }
+
+// e.g. "₦250,000 - ₦400,000 / month"
+export function formatSalary(min, max, period = 'month') {
+  const suffix = PERIOD_SUFFIX[period] ?? PERIOD_SUFFIX.month
+  if (min && max) return `${currency.format(min)} - ${currency.format(max)} ${suffix}`
+  if (min) return `From ${currency.format(min)} ${suffix}`
+  if (max) return `Up to ${currency.format(max)} ${suffix}`
   return 'Salary not disclosed'
 }
 

@@ -16,7 +16,7 @@ function NotFound() {
         </p>
         <Link
           to="/"
-          className="mt-8 inline-flex rounded-full bg-brand-maple px-7 py-3 text-base font-semibold text-white shadow-sm transition-colors hover:bg-brand-maple/90"
+          className="mt-8 inline-flex rounded-full btn-primary px-7 py-3 text-base font-semibold shadow-sm"
         >
           Back to home
         </Link>

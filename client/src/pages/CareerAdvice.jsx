@@ -5,9 +5,10 @@ import PageHeader from '../components/PageHeader.jsx'
 import Reveal from '../components/Reveal.jsx'
 import { careerGuides } from '../data/careerAdvice.js'
 import { usePageTitle } from '../hooks/usePageTitle.js'
+import { routeTitle } from '../data/routes.js'
 
 function CareerAdvice() {
-  usePageTitle('Career advice')
+  usePageTitle(routeTitle('/career-advice'))
   const [openIndex, setOpenIndex] = useState(null)
 
   return (

@@ -1,6 +1,9 @@
 import { Link, useParams } from 'react-router-dom'
+import CategoryIcon from '../components/CategoryIcon.jsx'
 import Icon from '../components/Icon.jsx'
+import JobShare from '../components/JobShare.jsx'
 import SaveJobButton from '../components/SaveJobButton.jsx'
+import ScamWarning from '../components/ScamWarning.jsx'
 import { useMyApplications } from '../hooks/useApplications.js'
 import { useJob } from '../hooks/useJobs.js'
 import {
@@ -34,7 +37,7 @@ function JobDetails() {
   const isSeeker = user?.role === 'seeker'
   const { data: job, isPending, isError, error, refetch } = useJob(id)
   // Only fetched for seekers - it is how the page knows if this job was
-  // already applied to, and what the applicant scored.
+  // already applied to. It carries no score: those are employer-only.
   const { data: myApplications, isPending: applicationsPending } =
     useMyApplications({ enabled: isSeeker })
 
@@ -110,8 +113,8 @@ function JobDetails() {
       <div className="mt-6 grid gap-8 lg:grid-cols-[1fr_18rem]">
         <main className="rounded-3xl border border-slate-200 bg-white p-6 sm:p-8">
           <div className="flex items-start gap-4">
-            <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-brand-emerald/10 text-xl font-bold text-brand-emerald">
-              {job.company?.charAt(0)}
+            <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-brand-emerald/10">
+              <CategoryIcon category={job.category} className="h-8 w-8" />
             </span>
             <div className="min-w-0">
               <h1 className="text-2xl font-bold tracking-tight text-brand-slate sm:text-3xl">
@@ -136,6 +139,8 @@ function JobDetails() {
               Posted {formatRelativeTime(job.createdAt)}
             </span>
           </div>
+
+          <ScamWarning job={job} className="mt-6" />
 
           <div className="mt-8 border-t border-slate-100 pt-8">
             <h2 className="text-lg font-bold tracking-tight text-brand-slate">
@@ -172,6 +177,13 @@ function JobDetails() {
         <aside className="space-y-4">
           <SaveJobButton jobId={job._id} variant="full" />
 
+          <div className="flex items-center justify-between gap-3 rounded-3xl border border-slate-200 bg-white px-6 py-4">
+            <span className="text-sm font-semibold text-brand-slate">
+              Share this job
+            </span>
+            <JobShare job={job} />
+          </div>
+
           <div className="rounded-3xl border border-slate-200 bg-white p-6">
             <h2 className="text-sm font-bold uppercase tracking-wide text-brand-slate">
               Job overview
@@ -180,7 +192,7 @@ function JobDetails() {
               <DetailRow
                 icon="wallet"
                 label="Salary"
-                value={formatSalary(job.salaryMin, job.salaryMax)}
+                value={formatSalary(job.salaryMin, job.salaryMax, job.salaryPeriod)}
               />
               <DetailRow
                 icon="briefcase"
@@ -209,7 +221,7 @@ function JobDetails() {
                 </p>
                 <Link
                   to="/login"
-                  className="mt-4 inline-flex w-full justify-center rounded-full bg-brand-maple px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-brand-maple/90"
+                  className="mt-4 inline-flex w-full justify-center rounded-full btn-on-dark px-6 py-3 text-sm font-semibold"
                 >
                   Log in to apply
                 </Link>
@@ -242,24 +254,14 @@ function JobDetails() {
             {isSeeker && !applicationsPending && myApplication && (
               <>
                 <p className="text-sm font-semibold text-white">Applied</p>
-                <div className="mt-3 rounded-2xl bg-white/10 px-4 py-3">
-                  <p className="text-xs font-semibold uppercase tracking-wide text-white/60">
-                    Your score
-                  </p>
-                  <p className="mt-1 text-2xl font-bold text-white">
-                    {typeof myApplication.score === 'number'
-                      ? `${myApplication.score}%`
-                      : '—'}
-                  </p>
-                  {typeof myApplication.passed === 'boolean' && (
-                    <p className="mt-1 text-xs text-white/70">
-                      {myApplication.passed ? 'Passed screening' : 'Below pass mark'}
-                    </p>
-                  )}
-                </div>
+                {/* No score or pass/fail is shown here: screening results are
+                    employer-only, and the server never sends them to a seeker. */}
+                <p className="mt-2 text-xs text-white/70">
+                  Your application has been received.
+                </p>
                 <Link
                   to="/my-applications"
-                  className="mt-4 inline-flex w-full justify-center rounded-full border border-white/30 px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-white/10"
+                  className="mt-4 inline-flex w-full justify-center rounded-full btn-on-dark-outline px-6 py-3 text-sm font-semibold"
                 >
                   View my applications
                 </Link>
@@ -273,7 +275,7 @@ function JobDetails() {
                 </p>
                 <Link
                   to={`/apply/${job._id}`}
-                  className="mt-4 inline-flex w-full justify-center rounded-full bg-brand-maple px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-brand-maple/90"
+                  className="mt-4 inline-flex w-full justify-center rounded-full btn-on-dark px-6 py-3 text-sm font-semibold"
                 >
                   Apply now
                 </Link>

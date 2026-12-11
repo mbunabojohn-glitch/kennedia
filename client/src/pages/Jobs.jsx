@@ -3,11 +3,14 @@ import { useSearchParams } from 'react-router-dom'
 import Icon from '../components/Icon.jsx'
 import JobCard, { JobCardSkeleton } from '../components/JobCard.jsx'
 import { useJobs } from '../hooks/useJobs.js'
+import { NIGERIAN_STATES } from '../data/nigeria.js'
 import {
   CATEGORY_OPTIONS,
   JOB_TYPE_OPTIONS,
   useJobFilters,
 } from '../store/jobFilters.js'
+import { usePageTitle } from '../hooks/usePageTitle.js'
+import { routeTitle } from '../data/routes.js'
 
 const FILTER_KEYS = ['keyword', 'location', 'category', 'jobType']
 const SKELETON_ROWS = 6
@@ -46,6 +49,7 @@ function RadioRow({ name, value, label, checked, onChange }) {
 }
 
 function Jobs() {
+  usePageTitle(routeTitle('/jobs'))
   const [searchParams, setSearchParams] = useSearchParams()
   const [filtersOpen, setFiltersOpen] = useState(false)
   const { keyword, location, category, jobType, page, setFilter, setPage, reset } =
@@ -155,9 +159,15 @@ function Jobs() {
                 type="text"
                 value={location}
                 onChange={(event) => setFilter('location', event.target.value)}
-                placeholder="City or province"
+                placeholder="City or state"
+                list="jobs-location-options"
                 className="mt-2 w-full rounded-xl border border-slate-200 px-3 py-2.5 text-sm text-brand-slate outline-none transition-colors placeholder:text-slate-400 focus:border-brand-emerald/40"
               />
+              <datalist id="jobs-location-options">
+                {NIGERIAN_STATES.map((state) => (
+                  <option key={state} value={state} />
+                ))}
+              </datalist>
             </div>
 
             <fieldset>

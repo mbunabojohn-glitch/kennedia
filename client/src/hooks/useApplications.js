@@ -18,10 +18,12 @@ export function useMyApplications({ enabled = true } = {}) {
 }
 
 // GET /api/jobs/:id/applications - paginated applicant list for one job.
-export function useJobApplications(jobId, page = 1) {
+// `sort` is "score" (quiz) or "cvScore" (CV match).
+export function useJobApplications(jobId, page = 1, sort = 'score') {
   return useQuery({
-    queryKey: ['applications', 'job', jobId, page],
-    queryFn: ({ signal }) => fetchJobApplications(jobId, { page }, { signal }),
+    queryKey: ['applications', 'job', jobId, page, sort],
+    queryFn: ({ signal }) =>
+      fetchJobApplications(jobId, { page, sort }, { signal }),
     enabled: Boolean(jobId),
     placeholderData: keepPreviousData,
   })

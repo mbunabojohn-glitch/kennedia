@@ -1,7 +1,9 @@
 import { Link } from 'react-router-dom'
+import CategoryIcon from './CategoryIcon.jsx'
 import Icon from './Icon.jsx'
+import JobShare from './JobShare.jsx'
 import SaveJobButton from './SaveJobButton.jsx'
-import { formatJobType, formatRelativeTime } from '../lib/format.js'
+import { formatJobType, formatRelativeTime, formatSalary } from '../lib/format.js'
 
 export function JobCardSkeleton() {
   return (
@@ -29,8 +31,8 @@ function JobCard({ job }) {
   return (
     <article className="flex h-full flex-col rounded-2xl border border-slate-200 bg-white p-5 transition-all duration-200 motion-safe:hover:-translate-y-0.5 hover:border-brand-emerald/30 hover:shadow-md hover:shadow-slate-900/5">
       <div className="flex items-start gap-3">
-        <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-brand-emerald/10 text-base font-bold text-brand-emerald">
-          {job.company?.charAt(0)}
+        <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-brand-emerald/10">
+          <CategoryIcon category={job.category} className="h-6 w-6" />
         </span>
         <div className="min-w-0 flex-1">
           <h3 className="truncate text-base font-semibold text-brand-slate">
@@ -55,10 +57,18 @@ function JobCard({ job }) {
         </span>
       </div>
 
-      <div className="mt-4 flex items-center justify-between border-t border-slate-100 pt-3">
-        <span className="text-xs text-slate-400">
+      <p className="mt-3 flex items-center justify-between gap-2 text-sm font-semibold text-brand-slate">
+        <span className="inline-flex items-center gap-1.5">
+          <Icon name="wallet" className="h-4 w-4 shrink-0 text-slate-400" />
+          {formatSalary(job.salaryMin, job.salaryMax, job.salaryPeriod)}
+        </span>
+        <span className="shrink-0 text-xs font-normal text-slate-400">
           {formatRelativeTime(job.createdAt)}
         </span>
+      </p>
+
+      <div className="mt-4 flex items-center justify-between gap-2 border-t border-slate-100 pt-3">
+        <JobShare job={job} />
         <div className="flex items-center gap-2">
           <SaveJobButton jobId={job._id} />
           <Link

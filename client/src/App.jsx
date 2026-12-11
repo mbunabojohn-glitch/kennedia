@@ -3,12 +3,15 @@ import JobForm from './components/JobForm.jsx'
 import Navbar from './components/Navbar.jsx'
 import ProtectedRoute from './components/ProtectedRoute.jsx'
 import Toast from './components/Toast.jsx'
+import TopBanner from './components/TopBanner.jsx'
 import { useMe } from './hooks/useMe.js'
 import About from './pages/About.jsx'
+import Account from './pages/Account.jsx'
 import Apply from './pages/Apply.jsx'
 import Blog from './pages/Blog.jsx'
 import BlogPost from './pages/BlogPost.jsx'
 import CareerAdvice from './pages/CareerAdvice.jsx'
+import Contact from './pages/Contact.jsx'
 import Dashboard from './pages/Dashboard.jsx'
 import Employers from './pages/Employers.jsx'
 import HelpCenter from './pages/HelpCenter.jsx'
@@ -19,8 +22,11 @@ import JobDetails from './pages/JobDetails.jsx'
 import Jobs from './pages/Jobs.jsx'
 import Login from './pages/Login.jsx'
 import MyApplications from './pages/MyApplications.jsx'
+import MyProfile from './pages/MyProfile.jsx'
 import NotFound from './pages/NotFound.jsx'
 import SavedJobs from './pages/SavedJobs.jsx'
+import ServiceDetail from './pages/ServiceDetail.jsx'
+import Services from './pages/Services.jsx'
 import Signup from './pages/Signup.jsx'
 
 function App() {
@@ -30,6 +36,7 @@ function App() {
   return (
     <BrowserRouter>
       <Navbar />
+      <TopBanner />
       <Routes>
         <Route path="/" element={<Home />} />
         <Route path="/jobs" element={<Jobs />} />
@@ -40,6 +47,20 @@ function App() {
         <Route path="/blog/:slug" element={<BlogPost />} />
         <Route path="/employers" element={<Employers />} />
         <Route path="/career-advice" element={<CareerAdvice />} />
+        <Route path="/services" element={<Services />} />
+        <Route
+          path="/services/cv-writing"
+          element={<ServiceDetail slug="cv-writing" />}
+        />
+        <Route
+          path="/services/job-search"
+          element={<ServiceDetail slug="job-search" />}
+        />
+        <Route
+          path="/services/career-training"
+          element={<ServiceDetail slug="career-training" />}
+        />
+        <Route path="/contact" element={<Contact />} />
         <Route
           path="/saved-jobs"
           element={
@@ -103,6 +124,22 @@ function App() {
           element={
             <ProtectedRoute role="seeker">
               <MyApplications />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/account"
+          element={
+            <ProtectedRoute>
+              <Account />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/my-profile"
+          element={
+            <ProtectedRoute role="seeker">
+              <MyProfile />
             </ProtectedRoute>
           }
         />

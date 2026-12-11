@@ -77,7 +77,7 @@ function MyApplications() {
           </p>
           <Link
             to="/jobs"
-            className="mt-5 inline-flex rounded-full bg-brand-maple px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-brand-maple/90"
+            className="mt-5 inline-flex rounded-full btn-primary px-5 py-2.5 text-sm font-semibold"
           >
             Browse jobs
           </Link>
@@ -89,7 +89,6 @@ function MyApplications() {
           {applications.map((application) => {
             const statusStyle =
               STATUS_STYLES[application.status] ?? STATUS_STYLES.submitted
-            const hasScore = typeof application.score === 'number'
 
             return (
               <article
@@ -118,21 +117,13 @@ function MyApplications() {
                     </p>
                   </div>
 
-                  <div className="flex items-center gap-3">
-                    <div className="text-right">
-                      <p className="text-xs font-semibold uppercase tracking-wide text-slate-400">
-                        Score
-                      </p>
-                      <p className="text-xl font-bold text-brand-slate">
-                        {hasScore ? `${application.score}%` : '—'}
-                      </p>
-                    </div>
-                    <span
-                      className={`inline-flex rounded-full px-3 py-1 text-xs font-semibold ${statusStyle}`}
-                    >
-                      {STATUS_LABELS[application.status] ?? application.status}
-                    </span>
-                  </div>
+                  {/* No score is shown to the applicant - the server does not
+                      send one; only the status is theirs to see. */}
+                  <span
+                    className={`inline-flex rounded-full px-3 py-1 text-xs font-semibold ${statusStyle}`}
+                  >
+                    {STATUS_LABELS[application.status] ?? application.status}
+                  </span>
                 </div>
 
                 {application.coverNote && (

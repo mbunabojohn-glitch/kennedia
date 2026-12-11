@@ -15,8 +15,16 @@ export const logoutUser = () => apiFetch('/auth/logout', { method: 'POST' })
 export const googleLogin = (payload) =>
   apiFetch('/auth/google', { method: 'POST', body: payload })
 
+// True when a Google client ID is configured at build time. Pages use this to
+// render the Google button and its "or" divider only when sign-in is enabled.
+export const googleSignInEnabled = Boolean(import.meta.env.VITE_GOOGLE_CLIENT_ID)
+
 // GET /api/auth/me - resolves to { user } for the current session.
 export const fetchMe = (options = {}) => apiFetch('/auth/me', options)
+
+// PATCH /api/auth/me - saves the signed-in user's display name.
+export const updateProfile = (payload) =>
+  apiFetch('/auth/me', { method: 'PATCH', body: payload })
 
 // Where to send someone right after they sign in.
 export const homePathForRole = (role) =>

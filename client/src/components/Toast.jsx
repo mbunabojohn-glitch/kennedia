@@ -21,9 +21,9 @@ function Toast() {
     <div
       role="status"
       aria-live="polite"
-      className="pointer-events-none fixed inset-x-0 bottom-6 z-[60] flex justify-center px-4"
+      className="pointer-events-none fixed inset-x-0 bottom-6 z-60 flex justify-center px-4"
     >
-      <p className="pointer-events-auto max-w-full break-words rounded-full bg-brand-slate px-5 py-3 text-center text-sm font-semibold text-white shadow-lg shadow-slate-900/20">
+      <p className="pointer-events-auto max-w-full wrap-break-word rounded-full bg-brand-slate px-5 py-3 text-center text-sm font-semibold text-white shadow-lg shadow-slate-900/20">
         {message}
       </p>
     </div>

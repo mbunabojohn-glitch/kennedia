@@ -21,7 +21,7 @@ function BlogPost() {
         <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
           <Link
             to="/blog"
-            className="inline-flex rounded-full bg-brand-maple px-7 py-3 text-base font-semibold text-white shadow-sm transition-colors hover:bg-brand-maple/90"
+            className="inline-flex rounded-full btn-primary px-7 py-3 text-base font-semibold shadow-sm"
           >
             Back to blog
           </Link>

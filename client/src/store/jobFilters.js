@@ -17,6 +17,8 @@ export const CATEGORY_OPTIONS = [
   'Education',
   'Sales',
   'Hospitality',
+  'Oil & Gas',
+  'HR',
 ]
 
 // Every filter the /jobs page can send to GET /api/jobs.

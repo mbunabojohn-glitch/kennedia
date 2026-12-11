@@ -6,6 +6,7 @@ import {
   updateApplicationStatus,
 } from '../controllers/applicationController.js';
 import { requireAuth, requireRole } from '../middleware/auth.js';
+import { handleCvUpload } from '../middleware/upload.js';
 import {
   applicationStartSchema,
   applicationStatusSchema,
@@ -36,6 +37,7 @@ router.post(
 router.post(
   '/submit',
   requireRole('seeker'),
+  handleCvUpload,
   validate(applicationSubmitSchema),
   submitApplication,
 );

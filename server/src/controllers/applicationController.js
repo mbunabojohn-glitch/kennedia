@@ -1,12 +1,23 @@
+import path from 'node:path';
 import mongoose from 'mongoose';
 import Application from '../models/Application.js';
+import CvScoreQuota from '../models/CvScoreQuota.js';
 import Job from '../models/Job.js';
 import ScreeningAttempt from '../models/ScreeningAttempt.js';
+import {
+  canViewAiScores,
+  toEmployerApplication,
+  toSeekerApplication,
+} from '../serializers/application.js';
+import { scoreCv } from '../services/aiScreening.js';
+import { extractCvText } from '../services/cvParser.js';
+import { syncApplicationToPool } from '../services/talentPool.js';
 // Registers the "User" model so populate('applicant') can resolve the ref.
 import '../models/User.js';
 
 const PAGE_SIZE = 10;
 const ATTEMPT_TTL_MS = 30 * 60 * 1000; // 30 minutes
+const CV_TEXT_LIMIT = 20000;
 
 // Fisher-Yates shuffle on a copy - never mutates the source array.
 const shuffle = (items) => {
@@ -54,6 +65,55 @@ const presentQuestions = (questions, snapshot) =>
 const loadJob = async (jobId) => {
   if (!mongoose.isValidObjectId(jobId)) return null;
   return Job.findById(jobId);
+};
+
+// Reads an attached CV into trimmed plain text. Returns null when no file was
+// attached, and throws a friendly message when the file has no usable text.
+const readCvText = async (file) => {
+  if (!file) return null;
+
+  const extension = path.extname(file.originalname || '').toLowerCase();
+  let text;
+  try {
+    text = await extractCvText(file.buffer, extension);
+  } catch {
+    throw new Error('We could not read that file. Please attach a different PDF or DOCX.');
+  }
+
+  const trimmed = text.replace(/\s+/g, ' ').trim().slice(0, CV_TEXT_LIMIT);
+  if (!trimmed) {
+    throw new Error('That CV has no readable text. Please attach a text-based PDF or DOCX.');
+  }
+  return trimmed;
+};
+
+/**
+ * Scores an attached CV and stores the result. The daily cap is checked first,
+ * and a failed AI call is swallowed: an application is never blocked or undone
+ * because scoring could not run.
+ */
+const scoreApplicationCv = async (application, cvText, job, userId) => {
+  let withinLimit;
+  try {
+    withinLimit = await CvScoreQuota.consume(userId);
+  } catch {
+    return { score: null, error: 'CV scoring is unavailable right now' };
+  }
+  if (!withinLimit) {
+    return { score: null, error: 'Daily CV scoring limit reached' };
+  }
+
+  const result = await scoreCv(cvText, job);
+  await Application.updateOne(
+    { _id: application._id },
+    {
+      cvScore: result.score,
+      matchedSkills: result.matchedSkills,
+      missingSkills: result.missingSkills,
+      cvReason: result.reason,
+    },
+  );
+  return result;
 };
 
 // POST /api/applications/start - seekers only.
@@ -108,7 +168,7 @@ export async function startApplication(req, res) {
 
 // POST /api/applications/submit - seekers only.
 export async function submitApplication(req, res) {
-  const { jobId, attemptId, answers, coverNote } = req.body;
+  const { jobId, attemptId, answers, coverNote, consentToPool } = req.body;
 
   const job = await loadJob(jobId);
   if (!job) {
@@ -125,14 +185,31 @@ export async function submitApplication(req, res) {
 
   const questions = job.screening?.questions ?? [];
 
+  // Parse the optional CV before anything is written, so a bad file is
+  // reported instead of half-creating an application.
+  let cvText;
+  try {
+    cvText = await readCvText(req.file);
+  } catch (error) {
+    return res.status(400).json({ message: error.message });
+  }
+
   // No screening: accept the application with just the cover note.
   if (questions.length === 0) {
-    await Application.create({
+    const application = await Application.create({
       job: job._id,
       applicant: req.user._id,
       coverNote,
+      consentToPool,
+      ...(cvText ? { cvText } : {}),
     });
-    return res.status(201).json({ score: null, passed: null });
+
+    if (cvText) await scoreApplicationCv(application, cvText, job, req.user._id);
+
+    // The applicant is only told the application was received. The quiz score,
+    // the AI match score and the AI reason are employer-only (see the
+    // serializers) - so nothing about the assessment is echoed back here.
+    return res.status(201).json({ message: 'Application received' });
   }
 
   if (!attemptId) {
@@ -175,18 +252,25 @@ export async function submitApplication(req, res) {
   const score = Math.round((correct / attempt.snapshot.length) * 100);
   const passed = score >= (job.screening.passMark ?? 60);
 
-  await Application.create({
+  // The quiz result is saved first; the CV is scored afterwards, so a failure
+  // in the AI call cannot lose the application.
+  const application = await Application.create({
     job: job._id,
     applicant: req.user._id,
     coverNote,
     score,
     passed,
+    consentToPool,
+    ...(cvText ? { cvText } : {}),
   });
   attempt.submitted = true;
   await attempt.save();
 
-  // The answer key is never returned - only the outcome.
-  res.status(201).json({ score, passed });
+  if (cvText) await scoreApplicationCv(application, cvText, job, req.user._id);
+
+  // Neither the answer key nor the score is returned. An applicant only learns
+  // that the application was received; the scorecard belongs to the employer.
+  res.status(201).json({ message: 'Application received' });
 }
 
 // GET /api/applications/mine - the signed-in seeker's own applications.
@@ -196,42 +280,31 @@ export async function listMyApplications(req, res) {
     .populate('job', 'title company');
 
   res.json({
-    applications: applications.map((application) => ({
-      _id: application._id,
-      job: application.job
-        ? {
-            _id: application.job._id,
-            title: application.job.title,
-            company: application.job.company,
-          }
-        : null,
-      coverNote: application.coverNote,
-      score: application.score ?? null,
-      passed: application.passed ?? null,
-      status: application.status,
-      createdAt: application.createdAt,
-    })),
+    // Seeker-facing: the serializer deliberately omits the quiz score, the AI
+    // match score and the AI reason, so they cannot leak here by accident.
+    applications: applications.map(toSeekerApplication),
     total: applications.length,
   });
 }
 
-// GET /api/jobs/:id/applications - only the employer who owns the job.
+// GET /api/jobs/:id/applications - only the employer who owns the job (or an
+// admin). This is the one place the AI-derived scores are returned.
 export async function listJobApplications(req, res) {
   const job = await loadJob(req.params.id);
   if (!job) {
     return res.status(404).json({ message: 'Job not found' });
   }
-  if (!job.postedBy.equals(req.user._id)) {
+  if (!canViewAiScores(req.user, job)) {
     return res
       .status(403)
       .json({ message: 'Only the employer who posted this job can view its applicants' });
   }
 
-  const { page } = req.validatedQuery;
+  const { page, sort } = req.validatedQuery;
   const [total, applications] = await Promise.all([
     Application.countDocuments({ job: job._id }),
     Application.find({ job: job._id })
-      .sort({ score: -1, createdAt: -1 })
+      .sort({ [sort]: -1, createdAt: -1 })
       .skip((page - 1) * PAGE_SIZE)
       .limit(PAGE_SIZE)
       .populate('applicant', 'name email'),
@@ -244,20 +317,16 @@ export async function listJobApplications(req, res) {
       company: job.company,
       hasScreening: (job.screening?.questions?.length ?? 0) > 0,
     },
-    applications: applications.map((application) => ({
-      _id: application._id,
-      name: application.applicant?.name ?? 'Unknown applicant',
-      email: application.applicant?.email ?? '',
-      coverNote: application.coverNote,
-      score: application.score ?? null,
-      passed: application.passed ?? null,
-      status: application.status,
-      createdAt: application.createdAt,
-    })),
+    // The owning employer (or an admin) sees the AI fields; anyone else gets
+    // the same shape without them.
+    applications: applications.map((application) =>
+      toEmployerApplication(application, canViewAiScores(req.user, job)),
+    ),
     total,
     page,
     pageSize: PAGE_SIZE,
     totalPages: Math.max(Math.ceil(total / PAGE_SIZE), 1),
+    sort,
   });
 }
 
@@ -269,7 +338,7 @@ export async function updateApplicationStatus(req, res) {
 
   const application = await Application.findById(req.params.id).populate(
     'job',
-    'postedBy',
+    'postedBy title',
   );
   if (!application) {
     return res.status(404).json({ message: 'Application not found' });
@@ -282,6 +351,15 @@ export async function updateApplicationStatus(req, res) {
 
   application.status = req.body.status;
   await application.save();
+
+  // Pooling is a side effect of the decision: a rejected applicant who
+  // consented is kept for future roles, while a shortlisted one is not. A
+  // failure here must never undo the status change that already succeeded.
+  try {
+    await syncApplicationToPool(application, application.job);
+  } catch (error) {
+    console.error('Talent pool sync failed', error);
+  }
 
   res.json({ _id: application._id, status: application.status });
 }

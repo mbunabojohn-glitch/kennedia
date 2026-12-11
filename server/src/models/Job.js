@@ -2,6 +2,23 @@ import mongoose from 'mongoose';
 
 const JOB_TYPES = ['full-time', 'part-time', 'contract', 'remote', 'internship'];
 
+const SALARY_PERIODS = ['month', 'year'];
+
+// The categories a job can belong to. Kept in one place so the model, the
+// request validation and, on the client, the filter and form lists agree.
+const CATEGORIES = [
+  'Technology',
+  'Healthcare',
+  'Finance',
+  'Engineering',
+  'Marketing',
+  'Education',
+  'Sales',
+  'Hospitality',
+  'Oil & Gas',
+  'HR',
+];
+
 // One screening question. `variants` holds up to two paraphrases of the same
 // question, and `options` always has exactly four answers.
 const screeningQuestionSchema = new mongoose.Schema(
@@ -82,6 +99,7 @@ const jobSchema = new mongoose.Schema({
   },
   category: {
     type: String,
+    enum: CATEGORIES,
     required: true,
     trim: true,
   },
@@ -92,6 +110,11 @@ const jobSchema = new mongoose.Schema({
   salaryMax: {
     type: Number,
     min: 0,
+  },
+  salaryPeriod: {
+    type: String,
+    enum: SALARY_PERIODS,
+    default: 'month',
   },
   description: {
     type: String,
@@ -115,6 +138,12 @@ const jobSchema = new mongoose.Schema({
     type: Date,
     default: Date.now,
   },
+  // Marks a listing created by the seed script, so all seeded jobs can be
+  // removed together without touching real employer listings.
+  isSeed: {
+    type: Boolean,
+    default: false,
+  },
 });
 
 // Powers the `keyword` filter on the list endpoint.
@@ -122,5 +151,5 @@ jobSchema.index({ title: 'text', company: 'text', description: 'text' });
 
 const Job = mongoose.model('Job', jobSchema);
 
-export { JOB_TYPES };
+export { JOB_TYPES, SALARY_PERIODS, CATEGORIES };
 export default Job;

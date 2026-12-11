@@ -4,7 +4,9 @@ import SavedJob from '../models/SavedJob.js';
 
 const PAGE_SIZE = 12;
 
-// The job fields the saved list needs to render a card.
+// The job fields the saved list needs to render a card. This is a whitelist,
+// so it can never carry the AI-derived application fields (cvScore,
+// matchedSkills, missingSkills, cvReason, score) into a seeker-facing response.
 const CARD_FIELDS =
   'title company location jobType category salaryMin salaryMax createdAt';
 
@@ -60,7 +62,7 @@ export async function saveJob(req, res) {
   const saved = await SavedJob.findOneAndUpdate(
     { user: req.user._id, job: job._id },
     { $setOnInsert: { user: req.user._id, job: job._id } },
-    { upsert: true, new: true },
+    { upsert: true, returnDocument: 'after' },
   );
 
   res.status(201).json({ saved: true, jobId: String(saved.job) });

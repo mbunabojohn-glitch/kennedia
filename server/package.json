@@ -7,7 +7,9 @@
   "scripts": {
     "start": "node src/index.js",
     "dev": "node --watch src/index.js",
-    "seed": "node src/seed.js"
+    "seed": "node src/seed.js",
+    "cleanup:legacy": "node src/cleanupLegacySeed.js",
+    "verify:ai-privacy": "node src/scripts/verifyAiScoresHidden.js"
   },
   "dependencies": {
     "bcrypt": "^6.0.0",
@@ -19,7 +21,10 @@
     "google-auth-library": "^11.3.4",
     "helmet": "^8.1.0",
     "jsonwebtoken": "^9.0.2",
-    "mongoose": "^8.20.0",
+    "mammoth": "^1.13.1",
+    "mongoose": "^9.13.4",
+    "multer": "^2.5.0",
+    "pdf-parse": "^2.4.5",
     "zod": "^4.6.7"
   }
 }

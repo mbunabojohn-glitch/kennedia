@@ -518,10 +518,10 @@ const finance = [
     2,
   ),
   q(
-    "Which document lists a Canadian employee's income and deductions for the year?",
-    ['T1', 'T4A', 'T5', 'T4'],
-    3,
-    ["Which Canadian slip reports an employee's employment income and deductions?"],
+    'Which document shows an employee their gross pay, deductions and net pay for a pay period?',
+    ['A payslip', 'A purchase order', 'A bank reconciliation', 'A trial balance'],
+    0,
+    ['Which payroll document itemises an employee pay, deductions and take-home amount?'],
   ),
   q(
     'What does a debit entry do to an asset account?',
@@ -1697,6 +1697,429 @@ const hospitality = [
   ),
 ];
 
+const oilAndGas = [
+  q(
+    'In the oil and gas industry, what does the unit bbl stand for?',
+    ['Barrel', 'Billion litres', 'Barometric level', 'Blend base liquid'],
+    0,
+    ['Which unit of volume is written as bbl in oil and gas reporting?'],
+  ),
+  q(
+    'Which segment of the oil and gas industry covers exploration and production?',
+    ['Downstream', 'Midstream', 'Upstream', 'Retail'],
+    2,
+    ['Exploration and production activity belongs to which part of the industry?'],
+  ),
+  q(
+    'In oil and gas, what does the abbreviation HSE stand for?',
+    [
+      'Heavy Support Equipment',
+      'Health, Safety and Environment',
+      'High Sulphur Emission',
+      'Hydraulic System Engineering',
+    ],
+    1,
+  ),
+  q(
+    'What is the main purpose of a permit-to-work system on an oil and gas site?',
+    [
+      'To track employee working hours',
+      'To order spare parts',
+      'To schedule staff holidays',
+      'To formally authorise and control high-risk work',
+    ],
+    3,
+    ['Why must high-risk tasks be covered by a permit-to-work before they begin?'],
+  ),
+  q(
+    'Why is a flare stack used on a production facility?',
+    [
+      'To store crude oil',
+      'To safely burn off excess or relief gases',
+      'To generate drinking water',
+      'To cool down pipelines',
+    ],
+    1,
+    ['What is the purpose of a flare on an oil and gas facility?'],
+  ),
+  q(
+    'Which of these is a common use of LPG?',
+    ['Cooking and heating fuel', 'Engine lubricant', 'Concrete additive', 'Pipeline coating'],
+    0,
+  ),
+  q(
+    'What is the role of a pressure safety valve on a vessel?',
+    [
+      'It measures temperature',
+      'It filters crude oil',
+      'It releases pressure to prevent overpressure',
+      'It increases flow rate',
+    ],
+    2,
+    ['How does a pressure safety valve protect equipment?'],
+  ),
+  q(
+    'What does the wellhead refer to?',
+    [
+      'The top of a well where it reaches the surface',
+      'A type of drilling bit',
+      'A storage tank',
+      'An offshore crane',
+    ],
+    0,
+  ),
+  q(
+    'What is drilling mud primarily used for?',
+    [
+      'To paint and protect the rig floor',
+      'To lubricate and cool the drill bit and carry cuttings to the surface',
+      'To seal the reservoir permanently',
+      'To power the rig generators',
+    ],
+    1,
+    ['Which task does drilling mud perform during drilling?'],
+  ),
+  q(
+    'At a refinery, what is distillation used for?',
+    [
+      'Storing finished products',
+      'Drilling new wells',
+      'Separating crude oil into different fractions',
+      'Compressing natural gas',
+    ],
+    2,
+  ),
+  q(
+    'Which practice best helps prevent pipeline corrosion?',
+    [
+      'Ignoring humidity',
+      'Increasing internal pressure',
+      'Removing all insulation',
+      'Applying protective coatings and cathodic protection',
+    ],
+    3,
+  ),
+  q(
+    'What is a blowout preventer used for?',
+    [
+      'To stop an uncontrolled release of fluids from a well',
+      'To measure oil density',
+      'To load tankers',
+      'To treat wastewater',
+    ],
+    0,
+    ['Which equipment is fitted to shut in a well and prevent a blowout?'],
+  ),
+  q(
+    'Which personal protective equipment is essential on an oil and gas site?',
+    [
+      'Flip-flops and a t-shirt',
+      'Hard hat, safety glasses and steel-toe boots',
+      'A formal suit',
+      'Cotton gloves only',
+    ],
+    1,
+  ),
+  q(
+    'What is the main component of natural gas?',
+    ['Propane', 'Butane', 'Methane', 'Ethanol'],
+    2,
+  ),
+  q(
+    'What does API gravity describe about crude oil?',
+    [
+      'Its temperature',
+      'Its colour only',
+      'Its sulphur content',
+      'Its relative density compared with water',
+    ],
+    3,
+  ),
+  q(
+    'What distinguishes sour crude oil?',
+    ['High sulphur content', 'Low sulphur content', 'High water content', 'Low density'],
+    0,
+    ['What makes crude oil sour rather than sweet?'],
+  ),
+  q(
+    'Why is water injected into a reservoir during secondary recovery?',
+    [
+      'To add colour to the crude',
+      'To maintain pressure and push oil toward the wells',
+      'To cool the reservoir',
+      'To create new oil underground',
+    ],
+    1,
+  ),
+  q(
+    'Before entering a confined space, what must be done first?',
+    [
+      'Start welding right away',
+      'Switch on every light',
+      'Test the atmosphere and obtain an entry permit',
+      'Turn off all ventilation',
+    ],
+    2,
+    ['Which step must come before anyone enters a confined space?'],
+  ),
+  q(
+    'What is a tank gauge used to measure?',
+    [
+      'The wind speed',
+      'The number of workers on site',
+      'The pipeline diameter',
+      'The level of liquid in a storage tank',
+    ],
+    3,
+  ),
+  q(
+    'In pipelines, what is a pig used for?',
+    [
+      'Cleaning, inspecting or separating products inside the pipeline',
+      'Sealing the ends of the pipe',
+      'Measuring wind direction',
+      'Mixing chemicals in a tank',
+    ],
+    0,
+    ['Why is a pipeline pig run through a line?'],
+  ),
+  q(
+    'Which three elements make up the fire triangle?',
+    ['Water, sand and foam', 'Fuel, heat and oxygen', 'Oil, gas and water', 'Air, light and dust'],
+    1,
+  ),
+  q(
+    'Why is crude oil sold by volume at a standard temperature?',
+    [
+      'Because weight is never measured',
+      'Because it looks better on paper',
+      'Because volume changes with temperature',
+      'Because it is only a legal formality',
+    ],
+    2,
+    ['Why are crude oil volumes adjusted to a standard temperature before sale?'],
+  ),
+];
+
+const hr = [
+  q(
+    'What does the abbreviation HR stand for in a workplace?',
+    ['Human Resources', 'Hiring Registry', 'Human Reliability', 'High Retention'],
+    0,
+    ['In an organisation, what do the letters HR stand for?'],
+  ),
+  q(
+    'What is the main purpose of onboarding a new employee?',
+    [
+      'To replace the interview stage',
+      'To help a new hire settle in, learn the role and become productive',
+      'To calculate final pay',
+      'To record annual leave',
+    ],
+    1,
+    ['Why do organisations run an onboarding programme for new hires?'],
+  ),
+  q(
+    'Which question is inappropriate to ask a candidate during an interview?',
+    [
+      'Tell me about your experience in this role',
+      'What attracted you to this job?',
+      'Are you planning to start a family soon?',
+      'Describe a challenge you solved',
+    ],
+    2,
+  ),
+  q(
+    'What is the purpose of a job description?',
+    [
+      'To advertise the company logo',
+      'To list the salary only',
+      'To record staff attendance',
+      'To define the duties, responsibilities and requirements of a role',
+    ],
+    3,
+  ),
+  q(
+    'What is a probation period?',
+    [
+      'A trial period to assess whether a new hire is suitable for the role',
+      'A mandatory annual holiday',
+      'A type of pension scheme',
+      'A salary bonus',
+    ],
+    0,
+    ['Why do many employers set a probation period for a new hire?'],
+  ),
+  q(
+    'What is the best way to handle an employee grievance?',
+    [
+      'Ignore it until it goes away',
+      'Listen, investigate fairly and respond within a stated timeline',
+      'Dismiss the employee immediately',
+      'Post it on the notice board',
+    ],
+    1,
+  ),
+  q(
+    'What is the main purpose of a performance appraisal?',
+    [
+      'To reduce salaries',
+      'To decide who to dismiss',
+      'To review performance and agree on development goals',
+      'To count working days',
+    ],
+    2,
+  ),
+  q(
+    'How should confidential employee records be handled?',
+    [
+      'Share them with anyone who asks',
+      'Post them on the staff intranet',
+      'Sell them to recruiters',
+      'Keep them secure and access them only on a need-to-know basis',
+    ],
+    3,
+  ),
+  q(
+    'What does gross pay mean?',
+    ['Pay before any deductions', 'Pay after tax', 'Pay for overtime only', 'The annual bonus'],
+    0,
+  ),
+  q(
+    'What is the purpose of an exit interview?',
+    [
+      'To negotiate a higher salary',
+      'To understand why the employee is leaving and gather feedback',
+      'To reassign the employee',
+      'To extend the probation period',
+    ],
+    1,
+  ),
+  q(
+    'Which is a lawful basis for keeping an applicant CV on file?',
+    [
+      'Because it might be useful one day',
+      'Only if the person is a friend',
+      'Consent from the applicant or a genuine recruiting purpose',
+      'So it can be shared with other companies',
+    ],
+    2,
+  ),
+  q(
+    'What does employee turnover measure?',
+    [
+      'Total salary cost',
+      'The number of job applicants',
+      'Training hours delivered',
+      'The rate at which employees leave and are replaced',
+    ],
+    3,
+    ['Which figure shows how quickly staff leave a company and are replaced?'],
+  ),
+  q(
+    'What is the best first step when filling a vacancy?',
+    [
+      'Define the role and the skills the job needs',
+      'Offer the job to a friend',
+      'Post the salary and nothing else',
+      'Cancel the other recruitment',
+    ],
+    0,
+  ),
+  q(
+    'What is a key part of HR responsibility in payroll?',
+    [
+      'To audit the company accounts',
+      'To ensure employees are paid accurately and on time with the correct deductions',
+      'To design product packaging',
+      'To manage the company website',
+    ],
+    1,
+  ),
+  q(
+    'What does notice period refer to?',
+    [
+      'The time taken to reply to an email',
+      'The daily lunch break',
+      'The time an employee must work after resigning before leaving',
+      'A holiday allowance',
+    ],
+    2,
+  ),
+  q(
+    'Which behaviour shows good employee relations?',
+    [
+      'Avoiding all communication',
+      'Making decisions without consultation',
+      'Blaming staff publicly',
+      'Communicating clearly and fairly and treating people with respect',
+    ],
+    3,
+  ),
+  q(
+    'Which is best practice in a fair disciplinary process?',
+    [
+      'Give the employee notice of the issue and a chance to respond',
+      'Decide the outcome before hearing the employee',
+      'Ask unrelated colleagues to vote',
+      'Ignore the employee performance record',
+    ],
+    0,
+    ['How can an employer make a disciplinary process fair to the employee?'],
+  ),
+  q(
+    'What does shortlisting mean in recruitment?',
+    [
+      'Rejecting every applicant',
+      'Selecting the candidates who best match the role for interview',
+      'Hiring someone without an interview',
+      'Writing the job advert',
+    ],
+    1,
+  ),
+  q(
+    'What is an important part of a safe workplace from an HR point of view?',
+    [
+      'Longer working hours',
+      'Fewer rest breaks',
+      'Clear health and safety policies and training',
+      'Removing all safety signage',
+    ],
+    2,
+  ),
+  q(
+    'What does equal opportunity mean in hiring?',
+    [
+      'Hiring only relatives',
+      'Preferring one gender',
+      'Ignoring qualifications',
+      'Assessing every candidate fairly without discrimination',
+    ],
+    3,
+  ),
+  q(
+    'When is a work reference usually requested?',
+    [
+      'After the interview, before or as part of the job offer',
+      'Before the job is advertised',
+      'Only after the employee resigns',
+      'Never',
+    ],
+    0,
+  ),
+  q(
+    'What is the purpose of a training needs analysis?',
+    [
+      'To lower staff pay',
+      'To identify skills gaps and plan the training required',
+      'To choose office furniture',
+      'To write job adverts',
+    ],
+    1,
+    ['Why does HR carry out a training needs analysis?'],
+  ),
+];
+
 // One pool per category used in seed.js.
 export const screeningPools = {
   Technology: technology,
@@ -1707,6 +2130,8 @@ export const screeningPools = {
   Education: education,
   Sales: sales,
   Hospitality: hospitality,
+  'Oil & Gas': oilAndGas,
+  HR: hr,
 };
 
 export default screeningPools;

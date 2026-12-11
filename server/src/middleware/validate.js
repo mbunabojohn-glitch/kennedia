@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { JOB_TYPES } from '../models/Job.js';
+import { JOB_TYPES, SALARY_PERIODS, CATEGORIES } from '../models/Job.js';
 import { ALERT_FREQUENCIES } from '../models/JobAlert.js';
 
 // At least 8 characters, with at least one letter and one number.
@@ -11,16 +11,37 @@ const password = z
 
 const email = z.string().trim().email('Enter a valid email address');
 
-const name = z
+// Signup no longer collects a name. It is optional: when it is missing the
+// server derives a readable one from the email address. The 2-80 bound is
+// shared with the profile update below.
+const NAME_MIN = 2;
+const NAME_MAX = 80;
+
+const optionalName = z
   .string()
   .trim()
-  .min(2, 'Name must be between 2 and 60 characters')
-  .max(60, 'Name must be between 2 and 60 characters');
+  .max(NAME_MAX, `Name must be between ${NAME_MIN} and ${NAME_MAX} characters`)
+  .optional()
+  .default('');
 
 // "admin" is intentionally not part of the enum, so it can never be accepted.
 const role = z.enum(['seeker', 'employer']).default('seeker');
 
-export const signupSchema = z.object({ name, email, password, role });
+export const signupSchema = z.object({
+  name: optionalName,
+  email,
+  password,
+  role,
+});
+
+// PATCH /api/auth/me - the signed-in user correcting their display name.
+export const profileUpdateSchema = z.object({
+  name: z
+    .string({ message: 'Name is required' })
+    .trim()
+    .min(NAME_MIN, `Name must be between ${NAME_MIN} and ${NAME_MAX} characters`)
+    .max(NAME_MAX, `Name must be between ${NAME_MIN} and ${NAME_MAX} characters`),
+});
 
 export const loginSchema = z.object({
   email,
@@ -151,6 +172,9 @@ export const applicationSubmitSchema = z.object({
     .trim()
     .max(1000, 'Cover note must be at most 1000 characters')
     .default(''),
+  // Opt-in: the applicant agrees to be kept in the talent pool. Defaults to
+  // false, so anyone who does not tick the box is never pooled.
+  consentToPool: z.boolean().default(false),
 });
 
 // PATCH /api/applications/:id/status
@@ -158,6 +182,13 @@ export const applicationStatusSchema = z.object({
   status: z.enum(['shortlisted', 'rejected'], {
     message: 'Status must be either shortlisted or rejected',
   }),
+});
+
+// --- Talent pool ------------------------------------------------------------
+
+// PATCH /api/talent/me/consent
+export const talentConsentSchema = z.object({
+  consent: z.boolean({ message: 'Consent must be true or false' }),
 });
 
 // --- Saved jobs -------------------------------------------------------------
@@ -200,12 +231,36 @@ export const alertUpdateSchema = z.object({
   active: z.boolean().optional(),
 });
 
+// --- Contact ----------------------------------------------------------------
+
+// POST /api/contact. `website` is a hidden honeypot: it is invisible to real
+// users, so any value in it means the request came from a bot.
+export const contactSchema = z.object({
+  name: z
+    .string({ message: 'Name is required' })
+    .trim()
+    .min(2, 'Name must be between 2 and 80 characters')
+    .max(80, 'Name must be between 2 and 80 characters'),
+  email,
+  subject: z
+    .string({ message: 'Subject is required' })
+    .trim()
+    .min(2, 'Subject must be between 2 and 120 characters')
+    .max(120, 'Subject must be between 2 and 120 characters'),
+  message: z
+    .string({ message: 'Message is required' })
+    .trim()
+    .min(10, 'Message must be between 10 and 2000 characters')
+    .max(2000, 'Message must be between 10 and 2000 characters'),
+  website: z.string().max(200).optional().default(''),
+});
+
 const jobFields = {
   title: requiredText('Title'),
   company: requiredText('Company'),
   location: requiredText('Location'),
   jobType: z.enum(JOB_TYPES, { message: 'Select a valid job type' }),
-  category: requiredText('Category'),
+  category: z.enum(CATEGORIES, { message: 'Select a valid category' }),
   salaryMin: z.coerce
     .number()
     .min(0, 'Minimum salary cannot be negative')
@@ -214,6 +269,9 @@ const jobFields = {
     .number()
     .min(0, 'Maximum salary cannot be negative')
     .optional(),
+  salaryPeriod: z
+    .enum(SALARY_PERIODS, { message: 'Salary period must be month or year' })
+    .default('month'),
   description: z
     .string({ message: 'Description is required' })
     .trim()
@@ -226,6 +284,11 @@ const jobFields = {
         .min(1, 'Requirement cannot be empty'),
     )
     .default([]),
+  // Employers must confirm the listing is genuine and free for applicants. It
+  // is validated here but never stored on the job document.
+  confirmGenuine: z.literal(true, {
+    message: 'You must confirm this job is genuine',
+  }),
   // nullable means "remove the screening pool" on update.
   screening: screeningSchema.nullable().optional(),
 };
@@ -267,9 +330,10 @@ export const myJobsQuerySchema = z.object({
   page: pageQuery,
 });
 
-// GET /api/jobs/:id/applications
+// GET /api/jobs/:id/applications - `sort` picks the quiz score or the CV score.
 export const jobApplicationsQuerySchema = z.object({
   page: pageQuery,
+  sort: z.enum(['score', 'cvScore']).default('score'),
 });
 
 // GET /api/applications/mine

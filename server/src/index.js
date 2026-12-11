@@ -12,9 +12,11 @@ import mongoose from 'mongoose';
 import alertRoutes from './routes/alertRoutes.js';
 import applicationRoutes from './routes/applicationRoutes.js';
 import authRoutes from './routes/authRoutes.js';
+import contactRoutes from './routes/contactRoutes.js';
 import jobRoutes from './routes/jobRoutes.js';
 import savedRoutes from './routes/savedRoutes.js';
 import statsRoutes from './routes/statsRoutes.js';
+import talentRoutes from './routes/talentRoutes.js';
 import { rejectObjectQuery } from './middleware/validate.js';
 
 const app = express();
@@ -81,12 +83,22 @@ const applicationLimiter = rateLimit({
   message: { message: 'Too many requests, please try again later.' },
 });
 
+// 5 contact messages / hour per IP, on top of the general API limit.
+const contactLimiter = rateLimit({
+  windowMs: 60 * 60 * 1000,
+  limit: 5,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { message: 'Too many messages sent. Please try again later.' },
+});
+
 app.use('/api/auth/login', authLimiter);
 app.use('/api/auth/signup', authLimiter);
 app.use('/api/auth/google', authLimiter);
 app.use('/api', apiLimiter);
 app.use('/api/applications/start', applicationLimiter);
 app.use('/api/applications/submit', applicationLimiter);
+app.use('/api/contact', contactLimiter);
 
 app.get('/api/health', (req, res) => {
   res.json({
@@ -96,11 +108,13 @@ app.get('/api/health', (req, res) => {
 });
 
 app.use('/api/auth', authRoutes);
+app.use('/api/contact', contactRoutes);
 app.use('/api/jobs', jobRoutes);
 app.use('/api/applications', applicationRoutes);
 app.use('/api/saved', savedRoutes);
 app.use('/api/alerts', alertRoutes);
 app.use('/api/stats', statsRoutes);
+app.use('/api/talent', talentRoutes);
 
 app.use((req, res) => {
   res.status(404).json({ message: 'Route not found' });

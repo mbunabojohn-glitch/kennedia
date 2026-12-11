@@ -35,6 +35,40 @@ const applicationSchema = new mongoose.Schema({
   passed: {
     type: Boolean,
   },
+  // Text extracted from an attached CV, trimmed to 20000 characters so a large
+  // document cannot bloat the record. The raw file is never stored.
+  cvText: {
+    type: String,
+    trim: true,
+    maxlength: 20000,
+  },
+  // The AI skills-match score (0-100), or null when scoring failed or was
+  // skipped. Never used as an automatic decision.
+  cvScore: {
+    type: Number,
+    min: 0,
+    max: 100,
+    default: null,
+  },
+  matchedSkills: {
+    type: [String],
+    default: [],
+  },
+  missingSkills: {
+    type: [String],
+    default: [],
+  },
+  cvReason: {
+    type: String,
+    trim: true,
+    maxlength: 300,
+  },
+  // Whether the applicant agreed to be kept in the talent pool. Only consenting
+  // applicants are ever added to the pool.
+  consentToPool: {
+    type: Boolean,
+    default: false,
+  },
   createdAt: {
     type: Date,
     default: Date.now,

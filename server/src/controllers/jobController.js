@@ -1,5 +1,6 @@
 import mongoose from 'mongoose';
 import Job from '../models/Job.js';
+import { syncJobApplicantsToPool } from '../services/talentPool.js';
 // Registers the "User" model so populate('postedBy') can resolve the ref.
 import '../models/User.js';
 
@@ -15,6 +16,7 @@ const JOB_FIELDS = [
   'category',
   'salaryMin',
   'salaryMax',
+  'salaryPeriod',
   'description',
   'requirements',
   'screening',
@@ -165,7 +167,7 @@ export async function updateJob(req, res) {
 
   const job = Object.keys(update).length
     ? await Job.findByIdAndUpdate(req.params.id, update, {
-        new: true,
+        returnDocument: 'after',
         runValidators: true,
       })
     : existing;
@@ -173,7 +175,9 @@ export async function updateJob(req, res) {
   res.json(job);
 }
 
-// DELETE /api/jobs/:id - only the employer who posted the job.
+// DELETE /api/jobs/:id - only the employer who posted the job. Closing a job
+// (removing it) first pools every applicant who consented and was not
+// shortlisted, so they stay available for future roles.
 export async function deleteJob(req, res) {
   if (!mongoose.isValidObjectId(req.params.id)) {
     return res.status(404).json({ message: 'Job not found' });
@@ -187,6 +191,13 @@ export async function deleteJob(req, res) {
     return res
       .status(403)
       .json({ message: 'Only the employer who posted this job can delete it' });
+  }
+
+  // Pooling must not stop the deletion - log and carry on if it fails.
+  try {
+    await syncJobApplicantsToPool(job);
+  } catch (error) {
+    console.error('Talent pool sync failed', error);
   }
 
   await job.deleteOne();
